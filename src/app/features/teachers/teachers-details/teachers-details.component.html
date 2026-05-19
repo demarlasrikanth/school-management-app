@@ -1,0 +1,161 @@
+<div class="container-fluid p-3">
+  
+  <!-- DYNAMIC ACTION HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+    <div>
+      <h2 class="h4 mb-0 fw-bold text-dark" *ngIf="mode === 'add'"><i class="ti ti-user-plus text-primary me-2"></i>Add New Teacher</h2>
+      <h2 class="h4 mb-0 fw-bold text-dark" *ngIf="mode === 'edit'"><i class="ti ti-edit text-warning me-2"></i>Edit Profile: {{ teacherData?.name }}</h2>
+      <h2 class="h4 mb-0 fw-bold text-dark" *ngIf="mode === 'view'"><i class="ti ti-id text-info me-2"></i>Teacher Profile</h2>
+    </div>
+    <div class="d-flex gap-2">
+      <!-- Quick Context Switch Button (View -> Edit shortcut if permissions allow) -->
+      <button type="button" class="btn btn-warning btn-sm d-flex align-items-center gap-1" 
+              *ngIf="mode === 'view' && role.can_edit" (click)="switchMode('edit')">
+        <i class="ti ti-edit"></i> Go to Edit
+      </button>
+      <button type="button" class="btn-close" (click)="dialogRef.close()"></button>
+    </div>
+  </div>
+
+  <!-- PROFILE SUMMARY CARD (Only shows during View state) -->
+  <div class="card mb-4 shadow-sm bg-light" *ngIf="mode === 'view' && teacherData">
+    <div class="card-body d-flex align-items-center gap-3">
+      <div class="avatar-lg bg-primary text-white d-flex align-items-center justify-content-center rounded-circle fs-4" style="width: 56px; height: 56px;">
+        {{ initials }}
+      </div>
+      <div>
+        <h3 class="h5 mb-1 fw-bold">{{ teacherData.name }}</h3>
+        <p class="text-muted small mb-0">{{ teacherData.subject }} Teacher · {{ teacherData.branch_name }}</p>
+        <div class="d-flex gap-1 mt-1">
+          <span class="badge" [ngClass]="teacherForm.get('is_active')?.value ? 'bg-success' : 'bg-secondary'">
+            {{ teacherForm.get('is_active')?.value ? 'Active' : 'Inactive' }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INPUT COMPONENT GRID FORM -->
+  <form [formGroup]="teacherForm" (ngSubmit)="onSubmit()" novalidate>
+    <div class="row g-3">
+      
+      <!-- Name -->
+      <div class="col-12" *ngIf="mode !== 'view'">
+        <label class="form-label fw-medium small mb-1">Full Name *</label>
+        <input type="text" class="form-control form-control-sm" formControlName="name"
+               [ngClass]="{'is-invalid': teacherForm.get('name')?.touched && teacherForm.get('name')?.invalid}">
+        <div class="invalid-feedback small">Please provide a profile name (min 3 chars).</div>
+      </div>
+
+      <!-- Email -->
+      <div class="col-md-6">
+        <label class="form-label fw-medium small mb-1">Email Address *</label>
+        <input type="email" class="form-control form-control-sm" formControlName="email"
+               [ngClass]="{'is-invalid': teacherForm.get('email')?.touched && teacherForm.get('email')?.invalid}">
+        <div class="invalid-feedback small">A valid school mail domain format is required.</div>
+      </div>
+
+      <!-- Phone -->
+      <div class="col-md-6">
+        <label class="form-label fw-medium small mb-1">Phone Number *</label>
+        <input type="tel" class="form-control form-control-sm" formControlName="phone"
+               [ngClass]="{'is-invalid': teacherForm.get('phone')?.touched && teacherForm.get('phone')?.invalid}">
+        <div class="invalid-feedback small">Requires a clean 10-digit number.</div>
+      </div>
+
+      <!-- Gender -->
+      <div class="col-md-4">
+        <label class="form-label fw-medium small mb-1">Gender *</label>
+        <select class="form-select form-select-sm" formControlName="gender"
+                [ngClass]="{'is-invalid': teacherForm.get('gender')?.touched && teacherForm.get('gender')?.invalid}">
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <!-- Subject -->
+      <div class="col-md-4">
+        <label class="form-label fw-medium small mb-1">Primary Subject *</label>
+        <select class="form-select form-select-sm" formControlName="subject"
+                [ngClass]="{'is-invalid': teacherForm.get('subject')?.touched && teacherForm.get('subject')?.invalid}">
+          <option *ngFor="let sub of subjects" [value]="sub">{{ sub }}</option>
+        </select>
+      </div>
+
+      <!-- Branch -->
+      <div class="col-md-4">
+        <label class="form-label fw-medium small mb-1">Branch Campus *</label>
+        <select class="form-select form-select-sm" formControlName="branch_name"
+                [ngClass]="{'is-invalid': teacherForm.get('branch_name')?.touched && teacherForm.get('branch_name')?.invalid}">
+          <option *ngFor="let b of branches" [value]="b">{{ b }}</option>
+        </select>
+      </div>
+
+      <!-- School Name -->
+      <div class="col-md-6">
+        <label class="form-label fw-medium small mb-1">School Affiliation</label>
+        <input type="text" class="form-control form-control-sm" formControlName="school_name">
+      </div>
+
+      <!-- Hired Date -->
+      <div class="col-md-6">
+        <label class="form-label fw-medium small mb-1">Hired Date</label>
+        <input type="date" class="form-control form-control-sm" formControlName="hired_date">
+      </div>
+
+      <!-- PAYROLL SECTION (With dynamic Role Protection and processing values) -->
+      <div class="col-12 mt-4" *ngIf="role.can_salary">
+        <div class="p-3 bg-light rounded border">
+          <h4 class="h6 fw-bold mb-3 text-secondary"><i class="ti ti-wallet me-1"></i>Financial Management</h4>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label fw-medium small mb-1">Basic Salary (₹) *</label>
+              <input type="number" class="form-control form-control-sm" formControlName="salary"
+                     [ngClass]="{'is-invalid': teacherForm.get('salary')?.touched && teacherForm.get('salary')?.invalid}">
+            </div>
+            
+            <!-- Read-only metric items visible explicitly during View Mode -->
+            <div class="col-md-4" *ngIf="mode === 'view'">
+              <label class="form-label fw-medium text-muted small mb-1">PF Deductions (10%)</label>
+              <div class="form-control-plaintext form-control-sm text-danger fw-bold">₹{{ deductions | number }}</div>
+            </div>
+            <div class="col-md-4" *ngIf="mode === 'view'">
+              <label class="form-label fw-medium text-muted small mb-1">Net Take-Home Pay</label>
+              <div class="form-control-plaintext form-control-sm text-success fw-bold">₹{{ netSalary | number }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hidden payroll fallback notice -->
+      <div class="col-12 mt-3" *ngIf="!role.can_salary">
+        <div class="alert alert-warning py-2 small d-flex align-items-center gap-2 mb-0">
+          <i class="ti ti-lock"></i> Salary figures are tracking hidden based on user access.
+        </div>
+      </div>
+
+      <!-- Active Status switch block toggles -->
+      <div class="col-12 mt-3" *ngIf="mode !== 'view'">
+        <div class="form-check form-switch">
+          <input class="form-check-input" type="checkbox" id="modalActiveToggle" formControlName="is_active">
+          <label class="form-check-label small fw-medium" for="modalActiveToggle">Active Profile Record</label>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- DYNAMIC FORM CLOSING FOOTER BAR -->
+    <div class="d-flex justify-content-end gap-2 border-top mt-4 pt-3">
+      <!-- Cancel/Close Button matches state -->
+      <button type="button" class="btn btn-outline-secondary btn-sm px-3" (click)="dialogRef.close()">
+        {{ mode === 'view' ? 'Close' : 'Cancel' }}
+      </button>
+      
+      <!-- Action Save Button hides dynamically if just looking at data -->
+      <button type="submit" class="btn btn-primary btn-sm px-4" *ngIf="mode !== 'view'">
+        {{ mode === 'add' ? 'Create Teacher' : 'Save Modifications' }}
+      </button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,139 @@
+<div class="table-card">
+
+    <div class="table-filter-bar mb-3">
+        <!-- RIGHT: Closed opening input tag with a closing angle bracket -->
+        <div class="search-input-wrapper">
+            <i class="ti ti-search search-icon"></i>
+            <input type="text" class="form-control table-search" [placeholder]="searchPlaceholder"
+                [(ngModel)]="searchTerm" (input)="onSearchInput()" />
+            <!-- Added '=' and ensured the attributes flow correctly before closing -->
+
+            @if (searchTerm) {
+            <button class="search-clear-btn" (click)="clearSearch()">
+                <i class="ti ti-x"></i>
+            </button>
+            }
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    @for (col of columns; track col.key) {
+                    @if (col.visible !== false) {
+                    <th [class.sortable-header]="col.sortable" (click)="onSort(col)">
+                        <div class="header-content-wrapper">
+                            <span>{{ col.label }}</span>
+                            @if (col.sortable) {
+                            <span class="sort-indicators">
+                                <i class="ti" [ngClass]="{
+                           'ti-arrows-sort text-muted-light': currentSortKey !== col.key || currentSortDirection === '',
+                           'ti-chevron-up text-primary': currentSortKey === col.key && currentSortDirection === 'asc',
+                           'ti-chevron-down text-primary': currentSortKey === col.key && currentSortDirection === 'desc'
+                         }"></i>
+                            </span>
+                            }
+                        </div>
+                    </th>
+                    }
+                    }
+                    <!-- Render column header only if actions array length > 0 -->
+                    @if (actions.length > 0) {
+                    <th>Actions</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @if (loading) {
+                <tr>
+                    <td [attr.colspan]="activeColspan" class="loading-row">
+                        <div class="spinner"></div> Loading records...
+                    </td>
+                </tr>
+                } @else if (data.length === 0) {
+                <tr>
+                    <td [attr.colspan]="activeColspan" class="empty-row">
+                        <i class="ti ti-inbox empty-icon"></i>
+                        <div>No matching records found</div>
+                    </td>
+                </tr>
+                } @else {
+                @for (row of data; track row.id) {
+                <tr class="data-row">
+                    @for (col of columns; track col.key) {
+                    @if (col.visible !== false) {
+                    <td [ngClass]="{'salary-cell': col.type === 'currency'}">
+                        @switch (col.type) {
+                        @case ('custom-profile') {
+                        <div class="teacher-cell">
+                            <div class="avatar" [ngClass]="'avatar-' + (row.id % 5)">
+                                {{ getInitials(row[col.key]) }}
+                            </div>
+                            <div class="teacher-info">
+                                <div class="teacher-name">{{ row[col.key] }}</div>
+                                <div class="teacher-email text-muted small">{{ row.email }}</div>
+                            </div>
+                        </div>
+                        }
+                        @case ('badge') {
+                        <span class="badge"
+                            [ngClass]="col.badgeClassMap ? col.badgeClassMap(row[col.key]) : 'badge-subject'">
+                            {{ row[col.key] === true ? 'Active' : (row[col.key] === false ? 'Inactive' : row[col.key])
+                            }}
+                        </span>
+                        }
+                        @case ('date') {
+                        <span class="text-muted">{{ row[col.key] | date:'dd MMM yyyy' }}</span>
+                        }
+                        @case ('currency') { <span>₹{{ row[col.key] | number }}</span> }
+                        @case ('number') { <span>{{ row[col.key] | number }}</span> }
+                        @default {
+                        <span [class.text-muted]="col.key === 'branch_name'">{{ row[col.key] }}</span>
+                        }
+                        }
+                    </td>
+                    }
+                    }
+
+                    <!-- Dynamic Actions Column Array Loop Generation -->
+                    @if (actions.length > 0) {
+                    <td>
+                        <div class="action-btns">
+                            @for (act of actions; track act.name) {
+                            @if (isActionVisible(act, row)) {
+                            <button class="icon-btn" [ngClass]="act.customClass || ''" [title]="act.title"
+                                (click)="emitAction(act.name, row)">
+                                <i class="ti" [ngClass]="act.icon"></i>
+                            </button>
+                            }
+                            }
+                        </div>
+                    </td>
+                    }
+                </tr>
+                }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (!loading && data.length > 0) {
+    <div class="pagination">
+        <span class="pag-info">
+            Showing {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, total) }} of {{ total }}
+        </span>
+        <div class="pag-btns">
+            <button class="pag-btn" [disabled]="page === 1" (click)="changePage(page - 1)">
+                <i class="ti ti-chevron-left"></i>
+            </button>
+            @for (p of pages; track p) {
+            <button class="pag-btn" [class.active]="p === page" (click)="changePage(p)">{{ p }}</button>
+            }
+            <button class="pag-btn" [disabled]="page === pages.length" (click)="changePage(page + 1)">
+                <i class="ti ti-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+    }
+</div>

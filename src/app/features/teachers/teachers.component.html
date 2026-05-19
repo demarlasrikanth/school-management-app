@@ -1,0 +1,164 @@
+<div class="teacher-list">
+
+  <!-- Stats Row -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <i class="ti ti-users stat-icon"></i>
+      <div class="stat-body">
+        <div class="stat-label">Total teachers</div>
+        <div class="stat-value">{{ teachers.length }}</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <i class="ti ti-check stat-icon active-icon"></i>
+      <div class="stat-body">
+        <div class="stat-label">Active</div>
+        <div class="stat-value">{{ activeCount }}</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <i class="ti ti-book stat-icon"></i>
+      <div class="stat-body">
+        <div class="stat-label">Subjects</div>
+        <div class="stat-value">{{ subjects.length }}</div>
+      </div>
+    </div>
+    <div class="stat-card" *ngIf="role.can_salary">
+      <i class="ti ti-wallet stat-icon salary-icon"></i>
+      <div class="stat-body">
+        <div class="stat-label">Avg salary</div>
+        <div class="stat-value">₹{{ avgSalary | number }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="search-wrap">
+      <i class="ti ti-search search-icon"></i>
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Search by name, email, subject..."
+        [formControl]="searchCtrl"
+      />
+    </div>
+    <div class="filters">
+      <select class="filter-select" [(ngModel)]="filterSubject" (change)="onFilter()">
+        <option value="">All subjects</option>
+        <option *ngFor="let s of subjects" [value]="s">{{ s }}</option>
+      </select>
+      <select class="filter-select" [(ngModel)]="filterStatus" (change)="onFilter()">
+        <option value="">All status</option>
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" *ngIf="role.can_create" (click)="openView('add')">
+      <i class="ti ti-plus"></i> Add teacher
+    </button>
+  </div>
+
+  <!-- Error -->
+  <div class="alert alert-danger" *ngIf="error">
+    <i class="ti ti-alert-circle"></i> {{ error }}
+  </div>
+
+  <!-- Table -->
+  <div class="table-card">
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Teacher</th>
+            <th>Subject</th>
+            <th>Branch</th>
+            <th>Hired date</th>
+            <th *ngIf="role.can_salary">Salary</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Loading -->
+          <tr *ngIf="loading">
+            <td [attr.colspan]="role.can_salary ? 7 : 6" class="loading-row">
+              <div class="spinner"></div> Loading teachers...
+            </td>
+          </tr>
+          <!-- Empty -->
+          <tr *ngIf="!loading && pagedTeachers.length === 0">
+            <td [attr.colspan]="role.can_salary ? 7 : 6" class="empty-row">
+              <i class="ti ti-inbox empty-icon"></i>
+              <div>No teachers found</div>
+            </td>
+          </tr>
+          <!-- Rows -->
+          <tr *ngFor="let t of pagedTeachers" class="data-row">
+            <td>
+              <div class="teacher-cell">
+                <div class="avatar" [ngClass]="'avatar-' + (t.id % 5)">
+                  {{ getInitials(t.name) }}
+                </div>
+                <div class="teacher-info">
+                  <div class="teacher-name">{{ t.name }}</div>
+                  <div class="teacher-email">{{ t.email }}</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="badge badge-subject">{{ t.subject }}</span>
+            </td>
+            <td class="text-muted">{{ t.branch_name }}</td>
+            <td class="text-muted">{{ t.hired_date | date:'dd MMM yyyy' }}</td>
+            <td *ngIf="role.can_salary" class="salary-cell">
+              ₹{{ t.salary | number }}
+            </td>
+            <td>
+              <span class="badge" [ngClass]="t.is_active ? 'badge-active' : 'badge-inactive'">
+                {{ t.is_active ? 'Active' : 'Inactive' }}
+              </span>
+            </td>
+            <td>
+              <div class="action-btns">
+                <button class="icon-btn" title="View profile" (click)="openView('view', t)">
+                  <i class="ti ti-eye"></i>
+                </button>
+                <button class="icon-btn" title="Career history" (click)="openView('career', t)">
+                  <i class="ti ti-timeline"></i>
+                </button>
+                <button class="icon-btn" title="Edit" *ngIf="role.can_edit" (click)="openView('edit', t)">
+                  <i class="ti ti-edit"></i>
+                </button>
+                <button class="icon-btn danger" title="Delete" *ngIf="role.can_delete" (click)="onDelete(t)">
+                  <i class="ti ti-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination" *ngIf="!loading && teachers.length > 0">
+      <span class="pag-info">
+        Showing {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, total) }} of {{ total }}
+      </span>
+      <div class="pag-btns">
+        <button class="pag-btn" [disabled]="page === 1" (click)="page = page - 1">
+          <i class="ti ti-chevron-left"></i>
+        </button>
+        <button
+          *ngFor="let p of pages"
+          class="pag-btn"
+          [class.active]="p === page"
+          (click)="page = p"
+        >{{ p }}</button>
+        <button class="pag-btn" [disabled]="page === pages.length" (click)="page = page + 1">
+          <i class="ti ti-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

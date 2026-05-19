@@ -20,7 +20,6 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 import {MatPaginator, MatPaginatorModule} from '@angular/material/paginator';
 import {MatTableDataSource, MatTableModule} from '@angular/material/table';
-import { studentdata } from '../../data/demodata/studentdata';
 // Define an interface for type safety
 interface Student {
   id: string;

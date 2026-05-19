@@ -1,9 +1,7 @@
 
-const domain = 'http://localhost:8000';
+const domain = 'http://192.168.0.130:8000';
 export const environment = {
   baseUrl:domain,
   production: false,
  roles_service:'roles'
 };
-
-// adding a comment to test CI/CD pipeline 
