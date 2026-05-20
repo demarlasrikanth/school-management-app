@@ -5,6 +5,7 @@ import { FeeManagementComponent } from '../features/fee-management/fee-managemen
 import { TeachersComponent } from '../features/teachers/teachers.component';
 import { SchoolManagementComponent } from '../features/school-management/school-management.component';
 import { StudentsComponent } from '../features/students/students.component';
+import { PermissionManagerComponent } from '../features/permission-manager/permission-manager.component';
 
 export const main: Routes = [
   {
@@ -16,6 +17,7 @@ export const main: Routes = [
       { path: 'students', component: StudentsComponent },
       { path: 'teachers', component: TeachersComponent },
       { path: 'schools', component: SchoolManagementComponent },
+      { path: 'settings', component: PermissionManagerComponent },
     ],
   },
 ];

@@ -1,0 +1,151 @@
+<div class="permission-manager">
+
+  <!-- Stats Row -->
+  <div class="stats-row" *ngIf="selectedRoleDetails">
+    <div class="stat-card">
+      <i class="ti ti-shield-lock stat-icon active-icon"></i>
+      <div class="stat-body">
+        <div class="stat-label">Configuring Profile</div>
+        <div class="stat-value">{{ selectedRoleDetails.name }}</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <i class="ti ti-info-circle stat-icon text-muted"></i>
+      <div class="stat-body">
+        <div class="stat-label">Scope Description</div>
+        <div class="stat-value" style="font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 250px;">
+          {{ selectedRoleDetails.description || 'No description template' }}
+        </div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <i class="ti ti-apps stat-icon"></i>
+      <div class="stat-body">
+        <div class="stat-label">Assigned Permissions</div>
+        <div class="stat-value">{{ modules.length }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="search-wrap">
+      <i class="ti ti-search search-icon"></i>
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Search by module name or route..."
+        [formControl]="searchCtrl"
+      />
+    </div>
+    <div class="filters">
+      <!-- Dropdown now renders roles array dynamically directly from your API response -->
+      <select class="filter-select" [(ngModel)]="selectedRoleId" (change)="onRoleChange()">
+        <option *ngFor="let role of roles" [value]="role.id">{{ role.name }}</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" (click)="onSavePermissions()" [disabled]="saving || loading">
+      <i class="ti ti-device-floppy"></i> {{ saving ? 'Saving...' : 'Save Changes' }}
+    </button>
+  </div>
+
+  <!-- Banners -->
+  <div class="alert alert-danger" *ngIf="error">
+    <i class="ti ti-alert-circle"></i> {{ error }}
+  </div>
+  <div class="alert alert-success" *ngIf="successMessage">
+    <i class="ti ti-check"></i> {{ successMessage }}
+  </div>
+
+  <!-- Main Table -->
+  <div class="table-card">
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Module Details</th>
+            <th>Section</th>
+            <th class="text-center">View</th>
+            <th class="text-center">Create</th>
+            <th class="text-center">Edit</th>
+            <th class="text-center">Delete</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Loading -->
+          <tr *ngIf="loading">
+            <td colspan="6" class="loading-row">
+              <div class="spinner"></div> Synchronizing matrix access controls...
+            </td>
+          </tr>
+
+          <!-- Empty -->
+          <tr *ngIf="!loading && filteredModules.length === 0">
+            <td colspan="6" class="empty-row">
+              <i class="ti ti-lock-square-rounded empty-icon"></i>
+              <div>No modules found matching search filters</div>
+            </td>
+          </tr>
+
+          <!-- Rows -->
+          <tr *ngFor="let m of filteredModules" class="data-row">
+            <td>
+              <div class="teacher-cell">
+                <div class="avatar" [ngClass]="'avatar-' + (m.module_id % 5)">
+                  <i class="ti" [ngClass]="'ti-' + (m.icon || 'box')"></i>
+                </div>
+                <div class="teacher-info">
+                  <div class="teacher-name">{{ m.module_name }}</div>
+                  <div class="teacher-email">{{ m.route }}</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="badge badge-subject">{{ m.section }}</span>
+            </td>
+
+            <!-- View Toggle -->
+            <td class="text-center">
+              <label class="form-checkbox-custom">
+                <input type="checkbox" [(ngModel)]="m.can_view" (change)="onPermissionToggle(m, 'can_view')">
+                <span class="badge" [ngClass]="m.can_view ? 'badge-active' : 'badge-inactive'">
+                  {{ m.can_view ? 'Allowed' : 'Denied' }}
+                </span>
+              </label>
+            </td>
+
+            <!-- Create Toggle -->
+            <td class="text-center">
+              <label class="form-checkbox-custom">
+                <input type="checkbox" [(ngModel)]="m.can_create" (change)="onPermissionToggle(m, 'can_create')">
+                <span class="badge" [ngClass]="m.can_create ? 'badge-active' : 'badge-inactive'">
+                  {{ m.can_create ? 'Allowed' : 'Denied' }}
+                </span>
+              </label>
+            </td>
+
+            <!-- Edit Toggle -->
+            <td class="text-center">
+              <label class="form-checkbox-custom">
+                <input type="checkbox" [(ngModel)]="m.can_edit" (change)="onPermissionToggle(m, 'can_edit')">
+                <span class="badge" [ngClass]="m.can_edit ? 'badge-active' : 'badge-inactive'">
+                  {{ m.can_edit ? 'Allowed' : 'Denied' }}
+                </span>
+              </label>
+            </td>
+
+            <!-- Delete Toggle -->
+            <td class="text-center">
+              <label class="form-checkbox-custom">
+                <input type="checkbox" [(ngModel)]="m.can_delete" (change)="onPermissionToggle(m, 'can_delete')">
+                <span class="badge" [ngClass]="m.can_delete ? 'badge-active' : 'badge-inactive'">
+                  {{ m.can_delete ? 'Allowed' : 'Denied' }}
+                </span>
+              </label>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

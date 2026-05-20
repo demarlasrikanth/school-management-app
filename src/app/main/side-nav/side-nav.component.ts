@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output, OnInit } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { ApiService } from '../../core/services/api.service';
 import { environment } from '../../../environments/environment';
@@ -22,7 +22,7 @@ export class SideNavComponent implements OnInit {
   roleName: string = '';
   sidebar_menu: any;
 
-constructor(private apiService:ApiService){}
+constructor(private apiService:ApiService,private router:Router){}
 
   ngOnInit() {
     this.get_sideMenu()
@@ -51,5 +51,7 @@ constructor(private apiService:ApiService){}
       },
     });
   }
-  logout() {}
+  logout() {
+    this.router.navigate(['/login'])
+  }
 }
