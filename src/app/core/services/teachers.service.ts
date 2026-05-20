@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { TeacherFilter, ApiResponse, Teacher, SaveTeacher, TeacherCareer } from '../interfaces/teachersmanagement';
+import { TeacherFilter, ApiResponse, Teacher, SaveTeacher, TeacherCareer } from '../interfaces/teachersmanagement.model';
 
 
 @Injectable({ providedIn: 'root' })
@@ -20,7 +20,7 @@ export class TeacherService {
         params = params.set(k, String(v));
     });
     return this.http.get<ApiResponse<Teacher[]>>(
-      `${this.base}/`, { params }
+      `${this.base}`, { params }
     );
   }
 

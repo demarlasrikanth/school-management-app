@@ -1,3 +1,96 @@
-  <div class="d-grid mb-2">
-                <button type="submit" class="btn btn-primary" (click)="login()">Login</button>
+<div class="container-fluid min-vh-100 d-flex align-items-center justify-content-center bg-light login-viewport">
+  <div class="row w-100 justify-content-center m-0">
+    <div class="col-12 col-sm-10 col-md-8 col-lg-5 col-xl-4 p-0">
+
+      <!-- MAIN CONTAINER CARD -->
+      <div class="card border-0 shadow-lg rounded-4 overflow-hidden bg-white">
+
+        <!-- CARD HEADER BRAND BLOCKS -->
+        <div class="card-body p-4 p-sm-5">
+          <div class="text-center mb-4">
+            <div
+              class="brand-icon-wrap bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-3">
+              <i class="ti ti-school fs-2"></i>
             </div>
+            <h1 class="h3 fw-bold text-dark mb-1">Welcome back</h1>
+            <p class="text-muted small">Please sign in to access your dashboard administration</p>
+          </div>
+
+          <!-- SERVER BACKEND ERROR ALERTS BOX -->
+          <div class="alert alert-danger py-2 px-3 small d-flex align-items-center gap-2 mb-3 border-0 shadow-sm"
+            *ngIf="errorMessage">
+            <i class="ti ti-alert-circle fs-5 flex-shrink-0"></i>
+            <div>{{ errorMessage }}</div>
+          </div>
+
+          <!-- LOGIN REACTION FORM -->
+          <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+
+            <div class="mb-3">
+              <label class="form-label text-secondary small fw-medium mb-1">Email address *</label>
+              <div class="input-group has-validation position-relative">
+                <span class="input-group-text bg-white border-end-0 text-muted px-3">
+                  <i class="ti ti-mail"></i>
+                </span>
+                <input type="email" class="form-control form-control-md border-start-0 fs-6 text-dark"
+                  formControlName="email" placeholder="name@school.com"
+                  [ngClass]="{'is-invalid': loginForm.get('email')?.touched && loginForm.get('email')?.invalid}">
+                <div class="invalid-feedback small position-absolute top-100 start-0 mt-1">
+                  Please enter a valid email address matching institutional formats.
+                </div>
+              </div>
+            </div>
+
+            <!-- Password Input Entry Field Group -->
+            <div class="mb-4">
+              <label class="form-label text-secondary small fw-medium mb-1">Password *</label>
+              <div class="input-group has-validation position-relative">
+                <span class="input-group-text bg-white border-end-0 text-muted px-3">
+                  <i class="ti ti-lock"></i>
+                </span>
+                <input [type]="showPassword ? 'text' : 'password'"
+                  class="form-control form-control-md border-start-0 border-end-0 fs-6 text-dark"
+                  formControlName="password" placeholder="••••••••"
+                  [ngClass]="{'is-invalid': loginForm.get('password')?.touched && loginForm.get('password')?.invalid}">
+
+                <button type="button"
+                  class="btn btn-outline-light bg-white text-muted border border-start-0 d-flex align-items-center px-3"
+                  (click)="togglePasswordVisibility()" title="Toggle display password view">
+                  <i class="ti fs-5" [ngClass]="showPassword ? 'ti-eye-off' : 'ti-eye'"></i>
+                </button>
+
+                <div class="invalid-feedback small position-absolute top-100 start-0 mt-1">
+                  Password is required and must contain at least 6 characters.
+                </div>
+              </div>
+            </div>
+
+            <!-- REMAPPED ACTIONS BLOCK: REMEMBER ME NEXT TO FORGOT PASSWORD -->
+            <div class="d-flex justify-content-between align-items-center mb-4 pt-1">
+              <div class="form-check m-0 d-flex align-items-center gap-2">
+                <input class="form-check-input mt-0 border" type="checkbox" id="loginRememberCheck"
+                  formControlName="rememberMe">
+                <label class="form-check-label text-secondary small user-select-none" for="loginRememberCheck">
+                  Keep me signed in
+                </label>
+              </div>
+              
+              <!-- Relocated Forgot Link Row -->
+              <a href="javascript:void(0)" class="small text-decoration-none text-primary fw-medium"
+                (click)="goToForgotPassword()">
+                Forgot password?
+              </a>
+            </div>
+            <!-- Submit Primary Call To Action Button -->
+            <button type="submit"
+              class="btn btn-primary btn-md w-100 d-flex align-items-center justify-content-center gap-2 py-2 fw-medium shadow-sm"
+              [disabled]="isLoading">
+              <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true" *ngIf="isLoading"></span>
+              <span>{{ isLoading ? 'Authenticating account...' : 'Sign in' }}</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

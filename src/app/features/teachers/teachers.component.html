@@ -43,7 +43,7 @@
         [formControl]="searchCtrl"
       />
     </div>
-    <div class="filters">
+    <!-- <div class="filters">
       <select class="filter-select" [(ngModel)]="filterSubject" (change)="onFilter()">
         <option value="">All subjects</option>
         <option *ngFor="let s of subjects" [value]="s">{{ s }}</option>
@@ -53,7 +53,7 @@
         <option value="active">Active</option>
         <option value="inactive">Inactive</option>
       </select>
-    </div>
+    </div> -->
     <button class="btn btn-primary" *ngIf="role.can_create" (click)="openView('add')">
       <i class="ti ti-plus"></i> Add teacher
     </button>

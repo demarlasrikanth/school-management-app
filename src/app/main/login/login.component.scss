@@ -1,0 +1,82 @@
+.login-viewport {
+    background: radial-gradient(circle at 0% 0%, #f4f7fe 0%, #e9eefa 100%);
+}
+
+.brand-icon-wrap {
+    width: 56px;
+    height: 56px;
+}
+
+.position-relative {
+    .input-icon {
+        position: absolute;
+        top: 50%;
+        left: 1rem;
+        transform: translateY(-50%);
+        font-size: 1.15rem;
+        z-index: 4;
+        pointer-events: none;
+    }
+}
+
+.form-control {
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    border-radius: 0.5rem;
+
+    &:focus {
+        border-color: var(--bs-primary);
+        box-shadow: 0 0 0 0.25rem rgba(var(--bs-primary-rgb), 0.15);
+    }
+}
+
+.form-check-input {
+    cursor: pointer;
+    width: 1.1em;
+    height: 1.1em;
+
+    &:checked {
+        background-color: var(--bs-primary);
+        border-color: var(--bs-primary);
+    }
+}
+
+// Clear built-in borders on input group segments for a unified form layout
+.input-group {
+    .input-group-text {
+        border-radius: 0.5rem 0 0 0.5rem;
+        z-index: 5; // Ensure icon handles stacking correctly
+    }
+
+    .form-control {
+        border-radius: 0 0.5rem 0.5rem 0;
+
+        // When password form has a toggle button attached
+        &:not(:last-child) {
+            border-radius: 0;
+        }
+    }
+
+    .btn {
+        border-radius: 0 0.5rem 0.5rem 0;
+        z-index: 5;
+
+        &:hover {
+            background-color: #f8f9fa !important;
+            color: var(--bs-primary) !important;
+        }
+    }
+}
+
+// Absolute alignment overlay for error elements to avoid layout jumping
+.invalid-feedback {
+    white-space: nowrap;
+    font-size: 0.775rem;
+    color: #dc3545;
+    z-index: 4;
+}
+
+// Overrides Bootstrap default error indicator positioning conflicts
+.form-control.is-invalid {
+    // Shifts Bootstrap's internal red exclamation mark icon to the left of your password eye button
+    background-position: right calc(0.375em + 2.25rem) center !important;
+}

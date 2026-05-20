@@ -1,9 +1,25 @@
 /* 1. DEFINE THE THEME VARIABLES */
 :root {
-    --midnight-start: #0f2027;
-    --midnight-mid: #203a43;
-    --midnight-end: #2c5364;
-    --midnight-gradient: linear-gradient(180deg, var(--midnight-start) 0%, var(--midnight-mid) 50%, var(--midnight-end) 100%);
+  --midnight-start: #0f2027;
+  --midnight-mid: #203a43;
+  --midnight-end: #2c5364;
+  --midnight-gradient: linear-gradient(180deg, var(--midnight-start) 0%, var(--midnight-mid) 50%, var(--midnight-end) 100%);
+
+  /* Dashboard Content Workspace Backgrounds */
+  --bg-workspace: #f4f6f9; 
+  --bg-card: #ffffff;
+
+  /* Premium High-Contrast Toast Notification Backgrounds */
+  --snack-success: #10b981; /* Pure Emerald */
+  --snack-error: #ef4444;   /* Balanced Crimson */
+  --snack-warning: #f59e0b; /* Bright Amber */
+  --snack-info: #06b6d4;    /* Cyan operational highlight */
+}
+
+/* Apply Midnight Gradient to your App Login Screen Viewport */
+.login-viewport {
+  background: var(--midnight-gradient) !important;
+  min-height: 100vh;
 }
 
 /* 2. OVERRIDE BOOTSTRAP PRIMARY COMPONENTS */
@@ -48,4 +64,36 @@
 .btn-secondary {
     background-color: var(--midnight-end) !important;
     border: 1px solid rgba(255,255,255,0.1) !important;
+}
+.snack-success {
+  .mat-mdc-simple-snack-bar {
+    background-color: var(--snack-success-bg) !important;
+    color: var(--snack-success-text) !important;
+    border-left: 5px solid rgba(0, 0, 0, 0.15); /* Sleek accent edge border */
+  }
+  .mat-mdc-snack-bar-action button {
+    color: var(--snack-success-text) !important; /* Forces action button visibility */
+  }
+}
+
+.snack-error {
+  .mat-mdc-simple-snack-bar {
+    background-color: var(--snack-error-bg) !important;
+    color: var(--snack-error-text) !important;
+    border-left: 5px solid rgba(0, 0, 0, 0.15);
+  }
+  .mat-mdc-snack-bar-action button {
+    color: var(--snack-error-text) !important;
+  }
+}
+
+.snack-warning {
+  .mat-mdc-simple-snack-bar {
+    background-color: var(--snack-warning-bg) !important;
+    color: var(--snack-warning-text) !important;
+    border-left: 5px solid rgba(0, 0, 0, 0.15);
+  }
+  .mat-mdc-snack-bar-action button {
+    color: var(--snack-warning-text) !important;
+  }
 }

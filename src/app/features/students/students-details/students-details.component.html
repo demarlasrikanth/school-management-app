@@ -1,0 +1,338 @@
+<div class="dialog-container">
+
+  <!-- ─── Dialog Header ───────────────────────────── -->
+  <div class="dialog-header">
+    <div class="header-left">
+      <div *ngIf="student" class="avatar-sm" [ngClass]="'avatar-' + (student.id % 5)">
+        {{ getInitials(student.name) }}
+      </div>
+      <div *ngIf="!student" class="avatar-sm avatar-new">
+        <i class="ti ti-user-plus" aria-hidden="true"></i>
+      </div>
+      <div>
+        <div class="dialog-title">{{ dialogTitle }}</div>
+        <div class="dialog-sub" *ngIf="student">
+          {{ student.class_name }} · {{ student.branch_name }}
+        </div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <!-- View mode: edit + career buttons -->
+      <ng-container *ngIf="isView">
+        <button class="btn btn-sm" *ngIf="role.can_edit" (click)="switchToEdit()">
+          <i class="ti ti-edit" aria-hidden="true"></i> Edit
+        </button>
+        <button class="btn btn-sm" (click)="switchToCareer()">
+          <i class="ti ti-timeline" aria-hidden="true"></i> Career
+        </button>
+      </ng-container>
+      <button class="icon-close" (click)="onClose()" aria-label="Close dialog">
+        <i class="ti ti-x" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ─── View mode: tabs ──────────────────────────── -->
+  <ng-container *ngIf="isView && student">
+    <div class="tab-bar">
+      <button class="tab" [class.on]="activeTab==='profile'" (click)="activeTab='profile'">Profile</button>
+      <button class="tab" [class.on]="activeTab==='academic'" (click)="activeTab='academic'">Academic</button>
+      <button class="tab" [class.on]="activeTab==='fees'" (click)="activeTab='fees'">Fees</button>
+    </div>
+
+    <!-- Profile tab -->
+    <div class="dialog-body" *ngIf="activeTab==='profile'">
+      <div class="profile-hero">
+        <div class="avatar-lg" [ngClass]="'avatar-' + (student.id % 5)">
+          {{ getInitials(student.name) }}
+        </div>
+        <div>
+          <div class="profile-name">{{ student.name }}</div>
+          <div class="profile-role">{{ student.class_name }} · Age {{ getAge(student.dob) }}</div>
+          <div class="badge-row">
+            <span class="badge" [ngClass]="student.is_active ? 'badge-active' : 'badge-inactive'">
+              {{ student.is_active ? 'Active' : 'Inactive' }}
+            </span>
+            <span class="badge" [ngClass]="student.gender==='Female'?'badge-female':'badge-male'">
+              {{ student.gender }}
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="panels-grid">
+        <div class="panel">
+          <div class="panel-title"><i class="ti ti-user" aria-hidden="true"></i> Personal info</div>
+          <div class="detail-row"><span class="d-lbl">Date of birth</span><span class="d-val">{{ student.dob | date:'dd MMM yyyy' }}</span></div>
+          <div class="detail-row"><span class="d-lbl">Gender</span><span class="d-val">{{ student.gender }}</span></div>
+          <div class="detail-row"><span class="d-lbl">Phone</span><span class="d-val">{{ student.phone }}</span></div>
+          <div class="detail-row"><span class="d-lbl">Address</span><span class="d-val">{{ student.address }}</span></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title"><i class="ti ti-building" aria-hidden="true"></i> School info</div>
+          <div class="detail-row"><span class="d-lbl">School</span><span class="d-val">{{ student.school_name }}</span></div>
+          <div class="detail-row"><span class="d-lbl">Branch</span><span class="d-val">{{ student.branch_name }}</span></div>
+          <div class="detail-row"><span class="d-lbl">Class</span><span class="d-val">{{ student.class_name }}</span></div>
+          <div class="detail-row"><span class="d-lbl">Enrolled</span><span class="d-val">{{ student.enrolled_date | date:'dd MMM yyyy' }}</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Academic tab -->
+    <div class="dialog-body" *ngIf="activeTab==='academic'">
+      <div class="info-box">
+        <i class="ti ti-info-circle" aria-hidden="true"></i>
+        Academic records including results and attendance are tracked per academic year.
+        Click <strong>Career</strong> to see full year-by-year history.
+      </div>
+      <div class="panels-grid">
+        <div class="panel">
+          <div class="panel-title"><i class="ti ti-clipboard-list" aria-hidden="true"></i> Attendance (this year)</div>
+          <div class="detail-row"><span class="d-lbl">Present days</span><span class="d-val success-val">45</span></div>
+          <div class="detail-row"><span class="d-lbl">Absent days</span><span class="d-val danger-val">3</span></div>
+          <div class="detail-row"><span class="d-lbl">Late</span><span class="d-val">2</span></div>
+          <div class="detail-row"><span class="d-lbl">Percentage</span><span class="d-val success-val">93%</span></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title"><i class="ti ti-trophy" aria-hidden="true"></i> Results (this year)</div>
+          <div class="detail-row"><span class="d-lbl">Exams taken</span><span class="d-val">4</span></div>
+          <div class="detail-row"><span class="d-lbl">Avg marks</span><span class="d-val">82%</span></div>
+          <div class="detail-row"><span class="d-lbl">Highest</span><span class="d-val success-val">92</span></div>
+          <div class="detail-row"><span class="d-lbl">Lowest</span><span class="d-val">72</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fees tab -->
+    <div class="dialog-body" *ngIf="activeTab==='fees'">
+      <div class="panels-grid">
+        <div class="panel">
+          <div class="panel-title"><i class="ti ti-cash" aria-hidden="true"></i> Fee status (May 2026)</div>
+          <div class="detail-row"><span class="d-lbl">Tuition</span><span class="badge badge-active">Paid</span></div>
+          <div class="detail-row"><span class="d-lbl">Transport</span><span class="badge badge-alert">Unpaid ₹1,500</span></div>
+          <div class="detail-row"><span class="d-lbl">Library</span><span class="badge badge-active">Paid</span></div>
+          <div class="detail-row"><span class="d-lbl">Total pending</span><span class="d-val danger-val">₹1,500</span></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title"><i class="ti ti-chart-bar" aria-hidden="true"></i> Summary</div>
+          <div class="detail-row"><span class="d-lbl">Total fees</span><span class="d-val">₹7,000</span></div>
+          <div class="detail-row"><span class="d-lbl">Paid</span><span class="d-val success-val">₹5,500</span></div>
+          <div class="detail-row"><span class="d-lbl">Pending</span><span class="d-val danger-val">₹1,500</span></div>
+          <div class="detail-row"><span class="d-lbl">Due date</span><span class="d-val">May 31, 2026</span></div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- ─── Career mode ──────────────────────────────── -->
+  <ng-container *ngIf="isCareer">
+    <div class="dialog-body">
+
+      <div class="career-loading" *ngIf="careerLoading">
+        <mat-spinner diameter="32"></mat-spinner>
+        <span>Loading career history...</span>
+      </div>
+
+      <div class="alert alert-danger" *ngIf="careerError">
+        <i class="ti ti-alert-circle" aria-hidden="true"></i> {{ careerError }}
+      </div>
+
+      <div class="career-empty" *ngIf="!careerLoading && career.length === 0 && !careerError">
+        <i class="ti ti-inbox" aria-hidden="true"></i>
+        <div>No career history found</div>
+      </div>
+
+      <div class="career-list" *ngIf="!careerLoading && career.length > 0">
+        <div class="career-row" *ngFor="let c of career; let last = last">
+          <div class="career-year-wrap">
+            <div class="career-year">{{ c.academic_year }}</div>
+            <div class="career-line" *ngIf="!last"></div>
+          </div>
+          <div class="career-card">
+            <div class="career-card-head">
+              <div>
+                <div class="career-class">{{ c.class_name }}</div>
+                <div class="career-branch">{{ c.branch_name }} · {{ c.school_name }}</div>
+              </div>
+              <span class="badge" [ngClass]="getStatusBadge(c.status)">{{ c.status }}</span>
+            </div>
+            <div class="career-stats">
+              <div class="cs">
+                <div class="cs-val">{{ c.total_days }}</div>
+                <div class="cs-lbl">Days</div>
+              </div>
+              <div class="cs">
+                <div class="cs-val success-val">{{ c.attendance_pct }}%</div>
+                <div class="cs-lbl">Attendance</div>
+              </div>
+              <div class="cs">
+                <div class="cs-val">{{ c.total_exams }}</div>
+                <div class="cs-lbl">Exams</div>
+              </div>
+              <div class="cs">
+                <div class="cs-val">{{ c.avg_marks }}%</div>
+                <div class="cs-lbl">Avg marks</div>
+              </div>
+              <div class="cs">
+                <div class="cs-val danger-val">₹{{ c.unpaid_fees }}</div>
+                <div class="cs-lbl">Unpaid fees</div>
+              </div>
+            </div>
+            <div class="career-reason" *ngIf="c.leaving_reason">
+              <i class="ti ti-info-circle" aria-hidden="true"></i> {{ c.leaving_reason }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- ─── Add / Edit form ──────────────────────────── -->
+  <ng-container *ngIf="isAdd || isEdit">
+    <div class="dialog-body">
+
+      <!-- Save error -->
+      <div class="alert alert-danger" *ngIf="saveError">
+        <i class="ti ti-alert-circle" aria-hidden="true"></i> {{ saveError }}
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="onSave()">
+
+        <div class="form-section-title">Personal information</div>
+        <div class="form-grid">
+
+          <!-- Full name -->
+          <div class="fg full">
+            <label class="fl" for="name">Full name <span class="req">*</span></label>
+            <input
+              id="name"
+              class="fi"
+              type="text"
+              formControlName="name"
+              placeholder="Enter full name"
+              [class.fi-error]="hasError('name','required') || hasError('name','minlength')"
+            />
+            <div class="field-error" *ngIf="hasError('name','required')">Name is required</div>
+            <div class="field-error" *ngIf="hasError('name','minlength')">Name must be at least 2 characters</div>
+          </div>
+
+          <!-- Date of birth -->
+          <div class="fg">
+            <label class="fl" for="dob">Date of birth <span class="req">*</span></label>
+            <input
+              id="dob"
+              class="fi"
+              type="date"
+              formControlName="dob"
+              [class.fi-error]="hasError('dob','required')"
+            />
+            <div class="field-error" *ngIf="hasError('dob','required')">Date of birth is required</div>
+          </div>
+
+          <!-- Gender -->
+          <div class="fg">
+            <label class="fl" for="gender">Gender <span class="req">*</span></label>
+            <select
+              id="gender"
+              class="fi"
+              formControlName="gender"
+              [class.fi-error]="hasError('gender','required')"
+            >
+              <option value="">Select gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+            <div class="field-error" *ngIf="hasError('gender','required')">Gender is required</div>
+          </div>
+
+          <!-- Phone -->
+          <div class="fg">
+            <label class="fl" for="phone">Phone</label>
+            <input
+              id="phone"
+              class="fi"
+              type="text"
+              formControlName="phone"
+              placeholder="9000000001"
+            />
+          </div>
+
+          <!-- Address -->
+          <div class="fg full">
+            <label class="fl" for="address">Address</label>
+            <input
+              id="address"
+              class="fi"
+              type="text"
+              formControlName="address"
+              placeholder="Street, City"
+            />
+          </div>
+
+        </div>
+
+        <div class="form-section-title">School information</div>
+        <div class="form-grid">
+
+          <!-- Class -->
+          <div class="fg">
+            <label class="fl" for="class_id">Class <span class="req">*</span></label>
+            <select
+              id="class_id"
+              class="fi"
+              formControlName="class_id"
+              [class.fi-error]="hasError('class_id','required')"
+            >
+              <option [value]="null">Select class</option>
+              <option [value]="1">Class 6A</option>
+              <option [value]="2">Class 6B</option>
+              <option [value]="3">Class 7A</option>
+              <option [value]="4">Class 7B</option>
+              <option [value]="5">Class 8A</option>
+              <option [value]="6">Class 8B</option>
+            </select>
+            <div class="field-error" *ngIf="hasError('class_id','required')">Class is required</div>
+          </div>
+
+          <!-- Enrolled date -->
+          <div class="fg">
+            <label class="fl" for="enrolled_date">Enrolled date</label>
+            <input
+              id="enrolled_date"
+              class="fi"
+              type="date"
+              formControlName="enrolled_date"
+            />
+          </div>
+
+          <!-- Status -->
+          <div class="fg">
+            <label class="fl" for="is_active">Status</label>
+            <select id="is_active" class="fi" formControlName="is_active">
+              <option [value]="true">Active</option>
+              <option [value]="false">Inactive</option>
+            </select>
+          </div>
+
+        </div>
+      </form>
+    </div>
+  </ng-container>
+
+  <!-- ─── Dialog Footer ───────────────────────────── -->
+  <div class="dialog-footer">
+    <button class="btn" (click)="onClose()">
+      {{ (isAdd || isEdit) ? 'Cancel' : 'Close' }}
+    </button>
+    <button
+      class="btn btn-primary"
+      *ngIf="isAdd || isEdit"
+      [disabled]="saving"
+      (click)="onSave()"
+    >
+      <span *ngIf="saving" class="spinner-sm"></span>
+      <i *ngIf="!saving" class="ti ti-check" aria-hidden="true"></i>
+      {{ saving ? 'Saving...' : (isAdd ? 'Save student' : 'Update student') }}
+    </button>
+  </div>
+
+</div>

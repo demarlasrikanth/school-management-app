@@ -2,7 +2,7 @@ import { Component, EventEmitter, Inject, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { TeacherView } from '../../../core/interfaces/teachersmanagement';
+import { TeacherView } from '../../../core/interfaces/teachersmanagement.model';
 
 @Component({
   selector: 'app-teachers-details',

@@ -1,0 +1,480 @@
+// ─── Variables ───────────────────────────────────────
+$primary    : #185FA5;
+$primary-lt : #E6F1FB;
+$primary-dk : #0C447C;
+$success    : #3B6D11;
+$success-lt : #EAF3DE;
+$danger     : #A32D2D;
+$danger-lt  : #FCEBEB;
+$male-color : #3C3489;
+$male-lt    : #EEEDFE;
+$fem-color  : #72243E;
+$fem-lt     : #FBEAF0;
+$border     : rgba(0, 0, 0, 0.12);
+$text-1     : #1a1a1a;
+$text-2     : #555;
+$text-3     : #888;
+$radius     : 8px;
+$radius-lg  : 12px;
+
+// ─── Avatar ramps ────────────────────────────────────
+$avatars: (
+  0: (#E6F1FB, #0C447C),
+  1: (#EEEDFE, #3C3489),
+  2: (#FBEAF0, #72243E),
+  3: (#E1F5EE, #085041),
+  4: (#FAEEDA, #633806),
+);
+
+@each $i, $c in $avatars {
+  .avatar-#{$i} { background: nth($c, 1); color: nth($c, 2); }
+}
+
+// ─── Dialog shell ────────────────────────────────────
+.dialog-container {
+  display: flex;
+  flex-direction: column;
+  max-height: 88vh;
+  background: #fff;
+  border-radius: $radius-lg;
+  overflow: hidden;
+}
+
+// ─── Header ──────────────────────────────────────────
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 0.5px solid $border;
+  flex-shrink: 0;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar-sm {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.avatar-new {
+  background: #f1f1f1;
+  color: $text-3;
+  font-size: 18px;
+}
+
+.dialog-title {
+  font-size: 15px;
+  font-weight: 500;
+  color: $text-1;
+}
+
+.dialog-sub {
+  font-size: 12px;
+  color: $text-3;
+  margin-top: 2px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-close {
+  width: 30px;
+  height: 30px;
+  border-radius: $radius;
+  border: 0.5px solid $border;
+  background: #fff;
+  color: $text-2;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  transition: all 0.12s;
+
+  &:hover { background: $danger-lt; color: $danger; border-color: lighten($danger, 20%); }
+}
+
+// ─── Tabs ────────────────────────────────────────────
+.tab-bar {
+  display: flex;
+  gap: 2px;
+  padding: 8px 20px 0;
+  border-bottom: 0.5px solid $border;
+  flex-shrink: 0;
+}
+
+.tab {
+  font-size: 13px;
+  padding: 8px 16px;
+  border: none;
+  background: none;
+  color: $text-3;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -0.5px;
+  transition: color 0.12s, border-color 0.12s;
+
+  &:hover { color: $text-1; }
+  &.on    { color: $primary; border-bottom-color: $primary; font-weight: 500; }
+}
+
+// ─── Body (scrollable) ───────────────────────────────
+.dialog-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+}
+
+// ─── Profile hero ────────────────────────────────────
+.profile-hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding: 16px;
+  background: #f9f9f9;
+  border-radius: $radius-lg;
+  border: 0.5px solid $border;
+}
+
+.avatar-lg {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.profile-name { font-size: 15px; font-weight: 500; color: $text-1; }
+.profile-role { font-size: 12px; color: $text-3; margin-top: 2px; }
+.badge-row    { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+
+// ─── Panels ──────────────────────────────────────────
+.panels-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+
+  @media (max-width: 560px) { grid-template-columns: 1fr; }
+}
+
+.panel {
+  background: #f9f9f9;
+  border: 0.5px solid $border;
+  border-radius: $radius-lg;
+  padding: 14px;
+}
+
+.panel-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: $text-1;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  i { font-size: 15px; color: $primary; }
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 0;
+  border-bottom: 0.5px solid $border;
+  font-size: 13px;
+
+  &:last-child { border-bottom: none; }
+}
+
+.d-lbl { color: $text-3; }
+.d-val { font-weight: 500; color: $text-1; }
+.success-val { color: $success; }
+.danger-val  { color: $danger;  }
+
+// ─── Info box ─────────────────────────────────────────
+.info-box {
+  background: $primary-lt;
+  border: 0.5px solid lighten($primary, 30%);
+  border-radius: $radius;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: $primary-dk;
+  margin-bottom: 16px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+
+  i { font-size: 16px; margin-top: 1px; flex-shrink: 0; }
+}
+
+// ─── Career ──────────────────────────────────────────
+.career-loading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: center;
+  padding: 40px;
+  color: $text-3;
+  font-size: 13px;
+}
+
+.career-empty {
+  text-align: center;
+  padding: 48px;
+  color: $text-3;
+
+  i { font-size: 36px; display: block; margin-bottom: 8px; }
+}
+
+.career-list { display: flex; flex-direction: column; gap: 0; }
+
+.career-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.career-year-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 80px;
+  padding-top: 10px;
+}
+
+.career-year {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 4px 8px;
+  border-radius: 20px;
+  background: $primary-lt;
+  color: $primary-dk;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.career-line {
+  width: 1px;
+  flex: 1;
+  min-height: 24px;
+  background: $border;
+  margin: 4px 0;
+}
+
+.career-card {
+  flex: 1;
+  background: #f9f9f9;
+  border: 0.5px solid $border;
+  border-radius: $radius-lg;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+.career-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.career-class  { font-size: 13px; font-weight: 500; color: $text-1; }
+.career-branch { font-size: 11px; color: $text-3; margin-top: 2px; }
+
+.career-stats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  padding: 8px 0;
+  border-top: 0.5px solid $border;
+  border-bottom: 0.5px solid $border;
+  margin-bottom: 8px;
+}
+
+.cs { text-align: center; }
+.cs-val { font-size: 13px; font-weight: 500; color: $text-1; }
+.cs-lbl { font-size: 10px; color: $text-3; margin-top: 2px; }
+
+.career-reason {
+  font-size: 12px;
+  color: $text-3;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  i { font-size: 14px; }
+}
+
+// ─── Form ────────────────────────────────────────────
+.form-section-title {
+  font-size: 12px;
+  font-weight: 500;
+  color: $text-3;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 16px 0 10px;
+
+  &:first-child { margin-top: 0; }
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+
+  @media (max-width: 560px) { grid-template-columns: 1fr; }
+}
+
+.fg {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  &.full { grid-column: 1 / -1; }
+}
+
+.fl {
+  font-size: 12px;
+  font-weight: 500;
+  color: $text-2;
+}
+
+.req { color: $danger; }
+
+.fi {
+  font-size: 13px;
+  padding: 8px 10px;
+  border-radius: $radius;
+  border: 0.5px solid $border;
+  background: #f9f9f9;
+  color: $text-1;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  width: 100%;
+
+  &:focus {
+    border-color: $primary;
+    box-shadow: 0 0 0 3px rgba($primary, 0.12);
+    background: #fff;
+  }
+
+  &.fi-error {
+    border-color: $danger;
+    &:focus { box-shadow: 0 0 0 3px rgba($danger, 0.12); }
+  }
+}
+
+.field-error {
+  font-size: 11px;
+  color: $danger;
+  margin-top: 2px;
+}
+
+// ─── Footer ──────────────────────────────────────────
+.dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 12px 20px;
+  border-top: 0.5px solid $border;
+  flex-shrink: 0;
+}
+
+// ─── Buttons ─────────────────────────────────────────
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  font-size: 13px;
+  border-radius: $radius;
+  border: 0.5px solid $border;
+  background: #fff;
+  color: $text-1;
+  cursor: pointer;
+  transition: background 0.12s;
+
+  &:hover { background: #f5f5f5; }
+
+  &.btn-sm { padding: 6px 12px; font-size: 12px; }
+
+  &.btn-primary {
+    background: $primary;
+    color: $primary-lt;
+    border-color: $primary;
+    &:hover    { background: $primary-dk; }
+    &:disabled { opacity: 0.7; cursor: not-allowed; }
+  }
+}
+
+// ─── Spinner ─────────────────────────────────────────
+.spinner-sm {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+// ─── Alert ───────────────────────────────────────────
+.alert {
+  padding: 10px 14px;
+  border-radius: $radius;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+
+  &.alert-danger {
+    background: $danger-lt;
+    color: $danger;
+    border: 0.5px solid darken($danger-lt, 8%);
+  }
+}
+
+// ─── Badges ──────────────────────────────────────────
+.badge {
+  display: inline-block;
+  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-weight: 500;
+
+  &.badge-active      { background: $success-lt;  color: $success;      }
+  &.badge-inactive    { background: #f1f1f1;       color: $text-2;       }
+  &.badge-male        { background: $male-lt;      color: $male-color;   }
+  &.badge-female      { background: $fem-lt;       color: $fem-color;    }
+  &.badge-class       { background: $primary-lt;   color: $primary-dk;   }
+  &.badge-alert       { background: $danger-lt;    color: $danger;       }
+  &.badge-promoted    { background: $success-lt;   color: $success;      }
+  &.badge-failed      { background: #FAEEDA;       color: #633806;       }
+  &.badge-left        { background: $danger-lt;    color: $danger;       }
+  &.badge-transferred { background: #EEEDFE;       color: #3C3489;       }
+  &.badge-graduated   { background: $primary-lt;   color: $primary-dk;   }
+  &.badge-default     { background: #f1f1f1;       color: $text-2;       }
+}

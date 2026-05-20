@@ -27,4 +27,8 @@ export class ApiService {
   post<T>(endpoint: string, data: any): Observable<T> {
     return this.http.post<T>(`${this.baseUrl}/${endpoint}`, data);
   }
+get_userdata(): any {
+  const data = sessionStorage.getItem('userdata');
+  return data ? JSON.parse(data) : null;
+}
 }
