@@ -1,0 +1,319 @@
+<div class="dialog-container">
+
+  <!-- ─── Header ─────────────────────────────────── -->
+  <div class="dialog-header">
+    <div class="header-left">
+      <div class="avatar-sm" [ngClass]="'avatar-' + (student.id % 5)">
+        {{ getInitials(student.name) }}
+      </div>
+      <div>
+        <div class="dialog-title">Academic history</div>
+        <div class="dialog-sub">{{ student.name }} · {{ student.class_name }} · Age {{ getAge(student.dob) }}</div>
+      </div>
+    </div>
+    <button class="icon-close" (click)="onClose()" aria-label="Close">
+      <i class="ti ti-x" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <!-- ─── Summary chips ────────────────────────────── -->
+  <div class="summary-row" *ngIf="careerSummary">
+    <div class="summary-chip">
+      <i class="ti ti-calendar" aria-hidden="true"></i>
+      <span>{{ careerSummary.totalYears }} academic years</span>
+    </div>
+    <div class="summary-chip">
+      <i class="ti ti-clipboard-list" aria-hidden="true"></i>
+      <span>Avg attendance {{ careerSummary.avgAttendance }}%</span>
+    </div>
+    <div class="summary-chip">
+      <i class="ti ti-trophy" aria-hidden="true"></i>
+      <span>Avg marks {{ careerSummary.avgMarks }}%</span>
+    </div>
+    <div class="summary-chip" [class.chip-danger]="careerSummary.totalUnpaidFees > 0">
+      <i class="ti ti-cash" aria-hidden="true"></i>
+      <span>Unpaid ₹{{ careerSummary.totalUnpaidFees | number }}</span>
+    </div>
+    <span class="badge" [ngClass]="getStatusClass(careerSummary.currentStatus)">
+      {{ careerSummary.currentStatus }}
+    </span>
+  </div>
+
+  <!-- ─── Tab bar ───────────────────────────────────── -->
+  <div class="tab-bar">
+    <button class="tab" [class.on]="activeTab==='career'" (click)="switchTab('career')">
+      <i class="ti ti-timeline" aria-hidden="true"></i> Career
+    </button>
+    <button class="tab" [class.on]="activeTab==='attendance'" (click)="switchTab('attendance')">
+      <i class="ti ti-clipboard-list" aria-hidden="true"></i> Attendance
+    </button>
+    <button class="tab" [class.on]="activeTab==='results'" (click)="switchTab('results')">
+      <i class="ti ti-trophy" aria-hidden="true"></i> Results
+    </button>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- ─── CAREER TAB ──────────────────────────────── -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="dialog-body" *ngIf="activeTab==='career'">
+
+    <div class="loading-state" *ngIf="careerLoading">
+      <mat-spinner diameter="28"></mat-spinner>
+      <span>Loading career history...</span>
+    </div>
+
+    <div class="alert alert-danger" *ngIf="careerError">
+      <i class="ti ti-alert-circle" aria-hidden="true"></i> {{ careerError }}
+    </div>
+
+    <div class="empty-state" *ngIf="!careerLoading && !careerError && career.length === 0">
+      <i class="ti ti-inbox" aria-hidden="true"></i>
+      <div>No career history found</div>
+    </div>
+
+    <div class="career-timeline" *ngIf="!careerLoading && career.length > 0">
+      <div class="career-row" *ngFor="let c of career; let last = last">
+
+        <!-- Year marker -->
+        <div class="year-col">
+          <div class="year-badge">{{ c.academic_year }}</div>
+          <div class="year-line" *ngIf="!last"></div>
+        </div>
+
+        <!-- Card -->
+        <div class="career-card">
+          <div class="career-card-head">
+            <div>
+              <div class="career-class">{{ c.class_name }}</div>
+              <div class="career-branch">{{ c.branch_name }} · {{ c.school_name }}</div>
+              <div class="career-dates">
+                {{ c.start_date | date:'dd MMM yyyy' }}
+                <span *ngIf="c.end_date"> — {{ c.end_date | date:'dd MMM yyyy' }}</span>
+              </div>
+            </div>
+            <span class="badge" [ngClass]="getStatusClass(c.status)">{{ c.status }}</span>
+          </div>
+
+          <!-- Stats grid -->
+          <div class="career-stats-grid">
+            <div class="cs-item">
+              <div class="cs-val">{{ c.total_days }}</div>
+              <div class="cs-lbl">Total days</div>
+            </div>
+            <div class="cs-item">
+              <div class="cs-val" [class.success-val]="c.attendance_pct >= 75">
+                {{ c.attendance_pct }}%
+              </div>
+              <div class="cs-lbl">Attendance</div>
+            </div>
+            <div class="cs-item">
+              <div class="cs-val">{{ c.total_exams }}</div>
+              <div class="cs-lbl">Exams</div>
+            </div>
+            <div class="cs-item">
+              <div class="cs-val" [class.success-val]="c.avg_marks >= 60">
+                {{ c.avg_marks | number:'1.0-0' }}%
+              </div>
+              <div class="cs-lbl">Avg marks</div>
+            </div>
+            <div class="cs-item">
+              <div class="cs-val success-val">₹{{ c.paid_fees | number }}</div>
+              <div class="cs-lbl">Fees paid</div>
+            </div>
+            <div class="cs-item">
+              <div class="cs-val" [class.danger-val]="c.unpaid_fees > 0">
+                ₹{{ c.unpaid_fees | number }}
+              </div>
+              <div class="cs-lbl">Unpaid</div>
+            </div>
+          </div>
+
+          <!-- Progress bars -->
+          <div class="progress-row">
+            <div class="progress-item">
+              <div class="progress-label">
+                <span>Attendance</span>
+                <span>{{ c.present_days }}/{{ c.total_days }}</span>
+              </div>
+              <div class="progress-bar">
+                <div
+                  class="progress-fill"
+                  [class.fill-success]="c.attendance_pct >= 75"
+                  [class.fill-danger]="c.attendance_pct < 75"
+                  [style.width.%]="c.attendance_pct"
+                ></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Leaving reason -->
+          <div class="reason-box" *ngIf="c.leaving_reason">
+            <i class="ti ti-info-circle" aria-hidden="true"></i>
+            {{ c.leaving_reason }}
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- ─── ATTENDANCE TAB ──────────────────────────── -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="dialog-body" *ngIf="activeTab==='attendance'">
+
+    <!-- Filter bar -->
+    <div class="filter-bar">
+      <select class="filter-select" [(ngModel)]="selectedYearAtt" (change)="onAttYearChange()" aria-label="Filter by year">
+        <option value="">All academic years</option>
+        <option *ngFor="let y of academicYears" [value]="y.id">{{ y.name }}</option>
+      </select>
+      <div class="filter-stats" *ngIf="attendanceSummary">
+        <span class="stat-chip chip-present">
+          <i class="ti ti-check" aria-hidden="true"></i> {{ attendanceSummary.present }} Present
+        </span>
+        <span class="stat-chip chip-absent">
+          <i class="ti ti-x" aria-hidden="true"></i> {{ attendanceSummary.absent }} Absent
+        </span>
+        <span class="stat-chip chip-late">
+          <i class="ti ti-clock" aria-hidden="true"></i> {{ attendanceSummary.late }} Late
+        </span>
+        <span class="stat-chip chip-pct">{{ attendanceSummary.pct }}%</span>
+      </div>
+    </div>
+
+    <div class="loading-state" *ngIf="attendanceLoading">
+      <mat-spinner diameter="28"></mat-spinner>
+      <span>Loading attendance...</span>
+    </div>
+
+    <div class="alert alert-danger" *ngIf="attendanceError">
+      <i class="ti ti-alert-circle" aria-hidden="true"></i> {{ attendanceError }}
+    </div>
+
+    <div class="empty-state" *ngIf="!attendanceLoading && !attendanceError && attendance.length === 0">
+      <i class="ti ti-clipboard-list" aria-hidden="true"></i>
+      <div>No attendance records found</div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-card" *ngIf="!attendanceLoading && attendance.length > 0">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Academic year</th>
+              <th>Class</th>
+              <th>Status</th>
+              <th>Remarks</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let a of attendance" class="data-row">
+              <td class="font-medium">{{ a.date | date:'dd MMM yyyy' }}</td>
+              <td class="text-muted">{{ a.academic_year }}</td>
+              <td>
+                <span class="badge badge-class">{{ a.class_name }}</span>
+              </td>
+              <td>
+                <span class="badge" [ngClass]="getAttStatusClass(a.status)">
+                  {{ a.status }}
+                </span>
+              </td>
+              <td class="text-muted">{{ a.remarks || '—' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- ─── RESULTS TAB ─────────────────────────────── -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="dialog-body" *ngIf="activeTab==='results'">
+
+    <!-- Filter bar -->
+    <div class="filter-bar">
+      <select class="filter-select" [(ngModel)]="selectedYearRes" (change)="onResYearChange()" aria-label="Filter results by year">
+        <option value="">All academic years</option>
+        <option *ngFor="let y of academicYears" [value]="y.id">{{ y.name }}</option>
+      </select>
+      <div class="filter-stats" *ngIf="resultsSummary">
+        <span class="stat-chip chip-pct">Avg {{ resultsSummary.avg }}%</span>
+        <span class="stat-chip chip-present">High {{ resultsSummary.highest }}</span>
+        <span class="stat-chip chip-absent">Low {{ resultsSummary.lowest }}</span>
+      </div>
+    </div>
+
+    <div class="loading-state" *ngIf="resultsLoading">
+      <mat-spinner diameter="28"></mat-spinner>
+      <span>Loading results...</span>
+    </div>
+
+    <div class="alert alert-danger" *ngIf="resultsError">
+      <i class="ti ti-alert-circle" aria-hidden="true"></i> {{ resultsError }}
+    </div>
+
+    <div class="empty-state" *ngIf="!resultsLoading && !resultsError && results.length === 0">
+      <i class="ti ti-trophy" aria-hidden="true"></i>
+      <div>No results found</div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-card" *ngIf="!resultsLoading && results.length > 0">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Subject</th>
+              <th>Exam type</th>
+              <th>Date</th>
+              <th>Marks</th>
+              <th>%</th>
+              <th>Grade</th>
+              <th>Class</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let r of results" class="data-row">
+              <td class="font-medium">{{ r.subject }}</td>
+              <td>
+                <span class="badge badge-class">{{ r.exam_type }}</span>
+              </td>
+              <td class="text-muted">{{ r.exam_date | date:'dd MMM yyyy' }}</td>
+              <td class="font-medium">{{ r.marks }}/{{ r.max_marks }}</td>
+              <td>
+                <div class="pct-wrap">
+                  <span [class.success-val]="r.percentage>=75" [class.danger-val]="r.percentage<50">
+                    {{ r.percentage | number:'1.0-0' }}%
+                  </span>
+                  <div class="mini-bar">
+                    <div
+                      class="mini-fill"
+                      [class.fill-success]="r.percentage >= 75"
+                      [class.fill-warning]="r.percentage >= 50 && r.percentage < 75"
+                      [class.fill-danger]="r.percentage < 50"
+                      [style.width.%]="r.percentage"
+                    ></div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="badge" [ngClass]="getGradeClass(r.grade)">{{ r.grade }}</span>
+              </td>
+              <td class="text-muted">{{ r.class_name }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Footer ────────────────────────────────────── -->
+  <div class="dialog-footer">
+    <button class="btn" (click)="onClose()">Close</button>
+  </div>
+
+</div>

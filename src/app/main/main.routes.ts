@@ -6,6 +6,7 @@ import { TeachersComponent } from '../features/teachers/teachers.component';
 import { SchoolManagementComponent } from '../features/school-management/school-management.component';
 import { StudentsComponent } from '../features/students/students.component';
 import { PermissionManagerComponent } from '../features/permission-manager/permission-manager.component';
+import { StudentsAcademicComponent } from '../features/students-academic/students-academic.component';
 
 export const main: Routes = [
   {
@@ -18,6 +19,7 @@ export const main: Routes = [
       { path: 'teachers', component: TeachersComponent },
       { path: 'schools', component: SchoolManagementComponent },
       { path: 'settings', component: PermissionManagerComponent },
+      {path:'student_academics',component:StudentsAcademicComponent},
     ],
   },
 ];

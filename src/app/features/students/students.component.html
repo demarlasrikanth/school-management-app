@@ -1,6 +1,6 @@
 <div class="student-list">
 
-  <!-- Stats Row -->
+  <!-- ─── Stats Row ─────────────────────────────── -->
   <div class="stats-row">
     <div class="stat-card">
       <i class="ti ti-users stat-icon" aria-hidden="true"></i>
@@ -32,8 +32,10 @@
     </div>
   </div>
 
-  <!-- Toolbar -->
+  <!-- ─── Toolbar ───────────────────────────────── -->
   <div class="toolbar">
+
+    <!-- Search -->
     <div class="search-wrap">
       <i class="ti ti-search search-icon" aria-hidden="true"></i>
       <input
@@ -44,33 +46,71 @@
         aria-label="Search students"
       />
     </div>
+
+    <!-- Filters -->
     <div class="filters">
-      <select class="filter-select" [(ngModel)]="filterGender" (change)="onFilter()" aria-label="Filter by gender">
+      <select
+        class="filter-select"
+        [(ngModel)]="filterGender"
+        (change)="onFilter()"
+        aria-label="Filter by gender"
+      >
         <option value="">All genders</option>
         <option value="Male">Male</option>
         <option value="Female">Female</option>
       </select>
-      <select class="filter-select" [(ngModel)]="filterStatus" (change)="onFilter()" aria-label="Filter by status">
+
+      <select
+        class="filter-select"
+        [(ngModel)]="filterStatus"
+        (change)="onFilter()"
+        aria-label="Filter by status"
+      >
         <option value="">All status</option>
         <option value="active">Active</option>
         <option value="inactive">Inactive</option>
       </select>
-      <select class="filter-select" [(ngModel)]="filterClass" (change)="onFilter()" aria-label="Filter by class">
+
+      <select
+        class="filter-select"
+        [(ngModel)]="filterClass"
+        (change)="onFilter()"
+        aria-label="Filter by class"
+      >
         <option value="">All classes</option>
         <option *ngFor="let c of classNames" [value]="c">{{ c }}</option>
       </select>
     </div>
-    <button class="btn btn-primary" *ngIf="role.can_create" (click)="openView('add')" aria-label="Add new student">
-      <i class="ti ti-plus" aria-hidden="true"></i> Add student
-    </button>
+
+    <!-- Action buttons -->
+    <div class="toolbar-actions">
+      <button
+        class="btn btn-promote"
+        *ngIf="role.can_create"
+        (click)="openPromoteAll()"
+        matTooltip="Promote all active students to next academic year"
+        aria-label="Promote all students"
+      >
+        <i class="ti ti-arrow-up" aria-hidden="true"></i> Promote all
+      </button>
+
+      <button
+        class="btn btn-primary"
+        *ngIf="role.can_create"
+        (click)="openView('add')"
+        aria-label="Add new student"
+      >
+        <i class="ti ti-plus" aria-hidden="true"></i> Add student
+      </button>
+    </div>
   </div>
 
-  <!-- Error -->
+  <!-- ─── Error ─────────────────────────────────── -->
   <div class="alert alert-danger" *ngIf="error" role="alert">
     <i class="ti ti-alert-circle" aria-hidden="true"></i> {{ error }}
   </div>
 
-  <!-- Table -->
+  <!-- ─── Table ────────────────────────────────── -->
   <div class="table-card">
     <div class="table-responsive">
       <table class="data-table" aria-label="Students table">
@@ -90,7 +130,8 @@
           <!-- Loading -->
           <tr *ngIf="loading">
             <td colspan="7" class="loading-row">
-              <div class="spinner" role="status" aria-label="Loading"></div> Loading students...
+              <div class="spinner" role="status" aria-label="Loading"></div>
+              Loading students...
             </td>
           </tr>
 
@@ -102,8 +143,10 @@
             </td>
           </tr>
 
-          <!-- Rows -->
+          <!-- Data rows -->
           <tr *ngFor="let s of pagedStudents" class="data-row">
+
+            <!-- Student name + avatar -->
             <td>
               <div class="student-cell">
                 <div class="avatar" [ngClass]="'avatar-' + (s.id % 5)">
@@ -111,27 +154,51 @@
                 </div>
                 <div class="student-info">
                   <div class="student-name">{{ s.name }}</div>
-                  <div class="student-sub">Age {{ getAge(s.dob) }} · {{ s.branch_name }}</div>
+                  <div class="student-sub">
+                    Age {{ getAge(s.dob) }} · {{ s.branch_name }}
+                  </div>
                 </div>
               </div>
             </td>
+
+            <!-- Class -->
             <td>
               <span class="badge badge-class">{{ s.class_name }}</span>
             </td>
+
+            <!-- Gender -->
             <td>
-              <span class="badge" [ngClass]="s.gender === 'Female' ? 'badge-female' : 'badge-male'">
+              <span
+                class="badge"
+                [ngClass]="s.gender === 'Female' ? 'badge-female' : 'badge-male'"
+              >
                 {{ s.gender }}
               </span>
             </td>
+
+            <!-- Phone -->
             <td class="text-muted">{{ s.phone }}</td>
-            <td class="text-muted">{{ s.enrolled_date | date:'dd MMM yyyy' }}</td>
+
+            <!-- Enrolled date -->
+            <td class="text-muted">
+              {{ s.enrolled_date | date:'dd MMM yyyy' }}
+            </td>
+
+            <!-- Status -->
             <td>
-              <span class="badge" [ngClass]="s.is_active ? 'badge-active' : 'badge-inactive'">
+              <span
+                class="badge"
+                [ngClass]="s.is_active ? 'badge-active' : 'badge-inactive'"
+              >
                 {{ s.is_active ? 'Active' : 'Inactive' }}
               </span>
             </td>
+
+            <!-- Actions -->
             <td>
               <div class="action-btns">
+
+                <!-- View profile -->
                 <button
                   class="icon-btn"
                   matTooltip="View profile"
@@ -140,14 +207,40 @@
                 >
                   <i class="ti ti-eye" aria-hidden="true"></i>
                 </button>
+
+                <!-- Academic history -->
                 <button
                   class="icon-btn"
-                  matTooltip="Career history"
-                  aria-label="Career history"
-                  (click)="openView('career', s)"
+                  matTooltip="Academic history"
+                  aria-label="Academic history"
+                  (click)="openAcademic(s)"
                 >
                   <i class="ti ti-timeline" aria-hidden="true"></i>
                 </button>
+
+                <!-- Promote single -->
+                <button
+                  class="icon-btn promote"
+                  matTooltip="Promote to next class"
+                  aria-label="Promote student"
+                  *ngIf="role.can_edit && s.is_active"
+                  (click)="openPromoteSingle(s)"
+                >
+                  <i class="ti ti-arrow-up" aria-hidden="true"></i>
+                </button>
+
+                <!-- Mark as left -->
+                <button
+                  class="icon-btn left-btn"
+                  matTooltip="Mark as left"
+                  aria-label="Mark as left"
+                  *ngIf="role.can_edit && s.is_active"
+                  (click)="openMarkLeft(s)"
+                >
+                  <i class="ti ti-user-minus" aria-hidden="true"></i>
+                </button>
+
+                <!-- Edit -->
                 <button
                   class="icon-btn"
                   matTooltip="Edit"
@@ -157,6 +250,8 @@
                 >
                   <i class="ti ti-edit" aria-hidden="true"></i>
                 </button>
+
+                <!-- Delete -->
                 <button
                   class="icon-btn danger"
                   matTooltip="Delete"
@@ -166,6 +261,7 @@
                 >
                   <i class="ti ti-trash" aria-hidden="true"></i>
                 </button>
+
               </div>
             </td>
           </tr>
@@ -174,7 +270,7 @@
       </table>
     </div>
 
-    <!-- Pagination -->
+    <!-- ─── Pagination ─────────────────────────── -->
     <div class="pagination" *ngIf="!loading && students.length > 0">
       <span class="pag-info">
         Showing {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, total) }} of {{ total }}

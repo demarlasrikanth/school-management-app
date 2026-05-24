@@ -10,6 +10,8 @@ import { RolePermission, ROLE_PERMISSIONS } from '../../core/interfaces/teachers
 import { ApiService } from '../../core/services/api.service';
 import { StudentService } from '../../core/services/student.service';
 import { StudentsDetailsComponent } from './students-details/students-details.component';
+import { StudentsAcademicComponent } from '../students-academic/students-academic.component';
+import { StudentsPromoteComponent } from './students-promote/students-promote.component';
 
 
 @Component({
@@ -32,25 +34,23 @@ export class StudentsComponent {
   loading  : boolean   = false;
   error    : string    = '';
  
-  // ─── Filters ─────────────────────────────────────
-  searchCtrl    = new FormControl('');
-  filterGender  = '';
-  filterStatus  = '';
-  filterClass   = '';
+  searchCtrl   = new FormControl('');
+  filterGender = '';
+  filterStatus = '';
+  filterClass  = '';
  
-  // ─── Pagination ──────────────────────────────────
   page     = 1;
   pageSize = 10;
   total    = 0;
  
-  // ─── Stats ───────────────────────────────────────
-  get activeCount()  { return this.students.filter((s:any)=> s.is_active).length; }
-  get maleCount()    { return this.students.filter((s:any)=> s.gender === 'Male').length; }
-  get femaleCount()  { return this.students.filter((s:any)=> s.gender === 'Female').length; }
-  get classNames()   { return [...new Set(this.students.map((s:any) => s.class_name))]; }
+  get activeCount()  { return this.students.filter(s => s.is_active).length;           }
+  get maleCount()    { return this.students.filter(s => s.gender === 'Male').length;   }
+  get femaleCount()  { return this.students.filter(s => s.gender === 'Female').length; }
+  get classNames()   { return [...new Set(this.students.map(s => s.class_name))];      }
  
   protected readonly Math = Math;
   private destroy$ = new Subject<void>();
+  private userInfo: any = {};
  
   constructor(
     private svc       : StudentService,
@@ -59,7 +59,8 @@ export class StudentsComponent {
   ) {}
  
   ngOnInit(): void {
-    this.role = ROLE_PERMISSIONS['super_admin'];
+    this.role     = ROLE_PERMISSIONS['super_admin'];
+    this.userInfo = this.apiService.get_userdata();
     this.load();
     this.searchCtrl.valueChanges.pipe(
       debounceTime(300),
@@ -73,65 +74,69 @@ export class StudentsComponent {
     this.destroy$.complete();
   }
  
-  // ─── Load students ───────────────────────────────
   load(): void {
-    const user_info = this.apiService.get_userdata();
-    this.loading    = true;
-    this.error      = '';
- 
+    this.loading = true;
+    this.error   = '';
     const filters: StudentFilter = {};
     const s = this.searchCtrl.value?.trim();
-    if (user_info.school_id) filters.school_id = user_info.school_id;
-    if (user_info?.school_id) filters.school_id = user_info.school_id;
-    if (user_info?.branch_id) filters.branch_id = user_info.branch_id;
-    if (s)                    filters.name      = s;
-    if (this.filterGender)    filters.gender    = this.filterGender;
-    if (this.filterStatus)    filters.is_active = this.filterStatus === 'active';
-    if (this.filterClass)     filters.class_id  = Number(this.filterClass);
- 
+    if (this.userInfo?.school_id) filters.school_id = this.userInfo.school_id;
+    if (this.userInfo?.branch_id) filters.branch_id = this.userInfo.branch_id;
+    if (s)                        filters.name      = s;
+    if (this.filterGender)        filters.gender    = this.filterGender;
+    if (this.filterStatus)        filters.is_active = this.filterStatus === 'active';
+    if (this.filterClass)         filters.class_id  = Number(this.filterClass);
     this.svc.getAll(filters).subscribe({
-      next : (res: any) => {
-        this.students = res.data ?? [];
-        this.total    = res.total ?? this.students.length;
-        this.loading  = false;
-      },
-      error: (err: any) => {
-        this.error   = err?.error?.detail ?? 'Failed to load students';
-        this.loading = false;
-      },
+      next : (res: any) => { this.students = res.data ?? []; this.total = res.total ?? this.students.length; this.loading = false; },
+      error: (err: any) => { this.error = err?.error?.detail ?? 'Failed to load students'; this.loading = false; },
     });
   }
  
   onFilter(): void { this.page = 1; this.load(); }
  
-  // ─── Open modal dialog ───────────────────────────
   openView(mode: StudentView, student?: Student): void {
     const dialogRef = this.dialog.open(StudentsDetailsComponent, {
-      width        : '680px',
-      maxHeight    : '90vh',
-      disableClose : true,
-      data: {
-        mode,
-        student,
-        role: this.role,
-      },
+      width: '680px', maxHeight: '90vh', disableClose: true,
+      data : { mode, student, role: this.role },
     });
- 
     dialogRef.afterClosed().subscribe((result) => {
-      if (result?.action === 'saved') {
-        this.load();
-      }
-      if (result?.action === 'edit') {
-        this.openView('edit', result.student);
-      }
-      if (result?.action === 'career') {
-        this.openView('career', result.student);
-      }
+      if (result?.action === 'saved')  this.load();
+      if (result?.action === 'edit')   this.openView('edit', result.student);
+      if (result?.action === 'career') this.openAcademic(result.student);
     });
   }
  
-  // ─── Delete ──────────────────────────────────────
-  onDelete(student: any): void {
+  openAcademic(student: Student): void {
+    this.dialog.open(StudentsAcademicComponent, {
+      width: '760px', maxHeight: '90vh',
+      data : { student, role: this.role },
+    });
+  }
+ 
+  openPromoteSingle(student: Student): void {
+    const dialogRef = this.dialog.open(StudentsPromoteComponent, {
+      width: '680px', maxHeight: '90vh', disableClose: true,
+      data : { mode: 'promote_single', student, role: this.role, school_id: this.userInfo?.school_id ?? student.school_id },
+    });
+    dialogRef.afterClosed().subscribe((result) => { if (result?.action === 'saved') this.load(); });
+  }
+ 
+  openMarkLeft(student: Student): void {
+    const dialogRef = this.dialog.open(StudentsPromoteComponent, {
+      width: '560px', maxHeight: '90vh', disableClose: true,
+      data : { mode: 'mark_left', student, role: this.role, school_id: this.userInfo?.school_id ?? student.school_id },
+    });
+    dialogRef.afterClosed().subscribe((result) => { if (result?.action === 'saved') this.load(); });
+  }
+ 
+  openPromoteAll(): void {
+    const dialogRef = this.dialog.open(StudentsPromoteComponent, {
+      width: '680px', maxHeight: '90vh', disableClose: true,
+      data : { mode: 'promote_all', role: this.role, school_id: this.userInfo?.school_id },
+    });
+    dialogRef.afterClosed().subscribe((result) => { if (result?.action === 'saved') this.load(); });
+  }
+ 
+  onDelete(student: Student): void {
     if (!confirm(`Delete ${student.name}? This cannot be undone.`)) return;
     this.svc.delete(student.id).subscribe({
       next : () => this.load(),
@@ -139,15 +144,13 @@ export class StudentsComponent {
     });
   }
  
-  // ─── Helpers ─────────────────────────────────────
   getInitials(name: string): string {
     return name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
   }
  
   getAge(dob: string): number {
     if (!dob) return 0;
-    const diff = Date.now() - new Date(dob).getTime();
-    return Math.floor(diff / (365.25 * 24 * 60 * 60 * 1000));
+    return Math.floor((Date.now() - new Date(dob).getTime()) / (365.25 * 24 * 60 * 60 * 1000));
   }
  
   get pagedStudents(): Student[] {
@@ -156,8 +159,6 @@ export class StudentsComponent {
   }
  
   get pages(): number[] {
-    return Array.from(
-      { length: Math.ceil(this.total / this.pageSize) }, (_, i) => i + 1
-    );
+    return Array.from({ length: Math.ceil(this.total / this.pageSize) }, (_, i) => i + 1);
   }
 }

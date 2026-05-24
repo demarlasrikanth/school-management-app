@@ -1,0 +1,248 @@
+<div class="student-list">
+
+  <!-- Stats Row -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <i class="ti ti-users stat-icon" aria-hidden="true"></i>
+      <div class="stat-body">
+        <div class="stat-label">Total students</div>
+        <div class="stat-value">{{ students.length }}</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <i class="ti ti-check stat-icon active-icon" aria-hidden="true"></i>
+      <div class="stat-body">
+        <div class="stat-label">Active</div>
+        <div class="stat-value">{{ activeCount }}</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <i class="ti ti-mars stat-icon male-icon" aria-hidden="true"></i>
+      <div class="stat-body">
+        <div class="stat-label">Male</div>
+        <div class="stat-value">{{ maleCount }}</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <i class="ti ti-venus stat-icon female-icon" aria-hidden="true"></i>
+      <div class="stat-body">
+        <div class="stat-label">Female</div>
+        <div class="stat-value">{{ femaleCount }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="search-wrap">
+      <i class="ti ti-search search-icon" aria-hidden="true"></i>
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Search by name, phone..."
+        [formControl]="searchCtrl"
+        aria-label="Search students"
+      />
+    </div>
+    <div class="filters">
+      <select class="filter-select" [(ngModel)]="filterGender" (change)="onFilter()" aria-label="Filter by gender">
+        <option value="">All genders</option>
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+      </select>
+      <select class="filter-select" [(ngModel)]="filterStatus" (change)="onFilter()" aria-label="Filter by status">
+        <option value="">All status</option>
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+      </select>
+      <select class="filter-select" [(ngModel)]="filterClass" (change)="onFilter()" aria-label="Filter by class">
+        <option value="">All classes</option>
+        <option *ngFor="let c of classNames" [value]="c">{{ c }}</option>
+      </select>
+    </div>
+    <div class="toolbar-actions">
+      <button
+        class="btn btn-promote"
+        *ngIf="role.can_create"
+        (click)="openPromoteAll()"
+        matTooltip="Promote all active students to next academic year"
+        aria-label="Promote all students"
+      >
+        <i class="ti ti-arrow-up" aria-hidden="true"></i> Promote all
+      </button>
+      <button
+        class="btn btn-primary"
+        *ngIf="role.can_create"
+        (click)="openView('add')"
+        aria-label="Add new student"
+      >
+        <i class="ti ti-plus" aria-hidden="true"></i> Add student
+      </button>
+    </div>
+  </div>
+
+  <!-- Error -->
+  <div class="alert alert-danger" *ngIf="error" role="alert">
+    <i class="ti ti-alert-circle" aria-hidden="true"></i> {{ error }}
+  </div>
+
+  <!-- Table -->
+  <div class="table-card">
+    <div class="table-responsive">
+      <table class="data-table" aria-label="Students table">
+        <thead>
+          <tr>
+            <th scope="col">Student</th>
+            <th scope="col">Class</th>
+            <th scope="col">Gender</th>
+            <th scope="col">Phone</th>
+            <th scope="col">Enrolled</th>
+            <th scope="col">Status</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+
+          <!-- Loading -->
+          <tr *ngIf="loading">
+            <td colspan="7" class="loading-row">
+              <div class="spinner" role="status" aria-label="Loading"></div>
+              Loading students...
+            </td>
+          </tr>
+
+          <!-- Empty -->
+          <tr *ngIf="!loading && pagedStudents.length === 0">
+            <td colspan="7" class="empty-row">
+              <i class="ti ti-inbox empty-icon" aria-hidden="true"></i>
+              <div>No students found</div>
+            </td>
+          </tr>
+
+          <!-- Rows -->
+          <tr *ngFor="let s of pagedStudents" class="data-row">
+            <td>
+              <div class="student-cell">
+                <div class="avatar" [ngClass]="'avatar-' + (s.id % 5)">
+                  {{ getInitials(s.name) }}
+                </div>
+                <div class="student-info">
+                  <div class="student-name">{{ s.name }}</div>
+                  <div class="student-sub">Age {{ getAge(s.dob) }} · {{ s.branch_name }}</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="badge badge-class">{{ s.class_name }}</span>
+            </td>
+            <td>
+              <span class="badge" [ngClass]="s.gender === 'Female' ? 'badge-female' : 'badge-male'">
+                {{ s.gender }}
+              </span>
+            </td>
+            <td class="text-muted">{{ s.phone }}</td>
+            <td class="text-muted">{{ s.enrolled_date | date:'dd MMM yyyy' }}</td>
+            <td>
+              <span class="badge" [ngClass]="s.is_active ? 'badge-active' : 'badge-inactive'">
+                {{ s.is_active ? 'Active' : 'Inactive' }}
+              </span>
+            </td>
+            <td>
+              <div class="action-btns">
+
+                <!-- View profile -->
+                <button
+                  class="icon-btn"
+                  matTooltip="View profile"
+                  aria-label="View profile"
+                  (click)="openView('view', s)"
+                >
+                  <i class="ti ti-eye" aria-hidden="true"></i>
+                </button>
+
+                <!-- Academic history -->
+                <button
+                  class="icon-btn"
+                  matTooltip="Academic history"
+                  aria-label="Academic history"
+                  (click)="openAcademic(s)"
+                >
+                  <i class="ti ti-timeline" aria-hidden="true"></i>
+                </button>
+
+                <!-- Promote single -->
+                <button
+                  class="icon-btn promote"
+                  matTooltip="Promote to next class"
+                  aria-label="Promote student"
+                  *ngIf="role.can_edit && s.is_active"
+                  (click)="openPromoteSingle(s)"
+                >
+                  <i class="ti ti-arrow-up" aria-hidden="true"></i>
+                </button>
+
+                <!-- Mark left -->
+                <button
+                  class="icon-btn left-btn"
+                  matTooltip="Mark as left"
+                  aria-label="Mark as left"
+                  *ngIf="role.can_edit && s.is_active"
+                  (click)="openMarkLeft(s)"
+                >
+                  <i class="ti ti-user-minus" aria-hidden="true"></i>
+                </button>
+
+                <!-- Edit -->
+                <button
+                  class="icon-btn"
+                  matTooltip="Edit"
+                  aria-label="Edit student"
+                  *ngIf="role.can_edit"
+                  (click)="openView('edit', s)"
+                >
+                  <i class="ti ti-edit" aria-hidden="true"></i>
+                </button>
+
+                <!-- Delete -->
+                <button
+                  class="icon-btn danger"
+                  matTooltip="Delete"
+                  aria-label="Delete student"
+                  *ngIf="role.can_delete"
+                  (click)="onDelete(s)"
+                >
+                  <i class="ti ti-trash" aria-hidden="true"></i>
+                </button>
+
+              </div>
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination" *ngIf="!loading && students.length > 0">
+      <span class="pag-info">
+        Showing {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, total) }} of {{ total }}
+      </span>
+      <div class="pag-btns">
+        <button class="pag-btn" [disabled]="page === 1" (click)="page = page - 1" aria-label="Previous page">
+          <i class="ti ti-chevron-left" aria-hidden="true"></i>
+        </button>
+        <button
+          *ngFor="let p of pages"
+          class="pag-btn"
+          [class.active]="p === page"
+          (click)="page = p"
+          [attr.aria-current]="p === page ? 'page' : null"
+        >{{ p }}</button>
+        <button class="pag-btn" [disabled]="page === pages.length" (click)="page = page + 1" aria-label="Next page">
+          <i class="ti ti-chevron-right" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>

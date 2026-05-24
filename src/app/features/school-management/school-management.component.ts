@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { SchoolRecord } from '../../core/interfaces/school';
+import { SchoolRecord } from '../../core/interfaces/school.model';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';

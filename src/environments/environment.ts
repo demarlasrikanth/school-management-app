@@ -1,5 +1,5 @@
 
-const domain = 'http://192.168.0.130:8000';
+const domain = 'http://localhost:8000';
 export const environment = {
   baseUrl:domain,
   production: false,

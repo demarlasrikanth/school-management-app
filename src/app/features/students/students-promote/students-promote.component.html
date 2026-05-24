@@ -1,0 +1,490 @@
+<div class="dialog-container">
+
+  <!-- ─── Header ─────────────────────────────────── -->
+  <div class="dialog-header">
+    <div class="header-left">
+      <div class="header-icon" [ngClass]="{
+        'icon-promote'  : mode !== 'mark_left',
+        'icon-left'     : mode === 'mark_left'
+      }">
+        <i class="ti" [ngClass]="{
+          'ti-arrow-up'   : mode !== 'mark_left',
+          'ti-user-minus' : mode === 'mark_left'
+        }" aria-hidden="true"></i>
+      </div>
+      <div>
+        <div class="dialog-title">{{ dialogTitle }}</div>
+        <div class="dialog-sub" *ngIf="mode === 'promote_all'">
+          Move all active students to next academic year
+        </div>
+        <div class="dialog-sub" *ngIf="mode === 'promote_single' && student">
+          {{ student.class_name }} · {{ student.branch_name }}
+        </div>
+        <div class="dialog-sub" *ngIf="mode === 'mark_left' && student">
+          {{ student.class_name }} · {{ student.branch_name }}
+        </div>
+      </div>
+    </div>
+    <button class="icon-close" (click)="onClose()" aria-label="Close dialog">
+      <i class="ti ti-x" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <!-- ─── Step indicator ───────────────────────────── -->
+  <div class="step-bar" *ngIf="mode !== 'mark_left'">
+    <div class="step-item" [class.on]="step === 'select'" [class.done]="step === 'preview' || step === 'confirm' || step === 'done'">
+      <div class="step-dot">
+        <i class="ti ti-check" *ngIf="step === 'preview' || step === 'confirm' || step === 'done'" aria-hidden="true"></i>
+        <span *ngIf="step === 'select'">1</span>
+      </div>
+      <span class="step-label">Select years</span>
+    </div>
+    <div class="step-line" [class.done]="step === 'preview' || step === 'confirm' || step === 'done'"></div>
+    <div class="step-item" [class.on]="step === 'preview'" [class.done]="step === 'confirm' || step === 'done'">
+      <div class="step-dot">
+        <i class="ti ti-check" *ngIf="step === 'confirm' || step === 'done'" aria-hidden="true"></i>
+        <span *ngIf="step !== 'confirm' && step !== 'done'">2</span>
+      </div>
+      <span class="step-label">Preview</span>
+    </div>
+    <div class="step-line" [class.done]="step === 'confirm' || step === 'done'"></div>
+    <div class="step-item" [class.on]="step === 'confirm'" [class.done]="step === 'done'">
+      <div class="step-dot">
+        <i class="ti ti-check" *ngIf="step === 'done'" aria-hidden="true"></i>
+        <span *ngIf="step !== 'done'">3</span>
+      </div>
+      <span class="step-label">Confirm</span>
+    </div>
+    <div class="step-line" [class.done]="step === 'done'"></div>
+    <div class="step-item" [class.on]="step === 'done'" [class.done]="step === 'done'">
+      <div class="step-dot">
+        <i class="ti ti-check" *ngIf="step === 'done'" aria-hidden="true"></i>
+        <span *ngIf="step !== 'done'">4</span>
+      </div>
+      <span class="step-label">Done</span>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- ─── MARK LEFT MODE ──────────────────────────── -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <ng-container *ngIf="mode === 'mark_left'">
+
+    <!-- Done state -->
+    <div class="dialog-body" *ngIf="step === 'done'">
+      <div class="success-state">
+        <div class="success-icon">
+          <i class="ti ti-check" aria-hidden="true"></i>
+        </div>
+        <div class="success-title">Student marked as left</div>
+        <div class="success-sub">{{ promoteSuccess }}</div>
+      </div>
+    </div>
+
+    <!-- Form -->
+    <div class="dialog-body" *ngIf="step !== 'done'">
+
+      <!-- Student info card -->
+      <div class="student-info-card" *ngIf="student">
+        <div class="avatar-md" [ngClass]="'avatar-' + (student.id % 5)">
+          {{ getInitials(student.name) }}
+        </div>
+        <div>
+          <div class="sic-name">{{ student.name }}</div>
+          <div class="sic-sub">{{ student.class_name }} · {{ student.branch_name }}</div>
+        </div>
+      </div>
+
+      <!-- Error -->
+      <div class="alert alert-danger" *ngIf="promoteError">
+        <i class="ti ti-alert-circle" aria-hidden="true"></i> {{ promoteError }}
+      </div>
+
+      <!-- Warning box -->
+      <div class="warning-box">
+        <i class="ti ti-alert-triangle" aria-hidden="true"></i>
+        <div>
+          <div class="warning-title">This action will:</div>
+          <ul class="warning-list">
+            <li>Mark enrollment status as <strong>Left</strong></li>
+            <li>Set student as <strong>Inactive</strong></li>
+            <li>Preserve all attendance, fees and results history</li>
+          </ul>
+        </div>
+      </div>
+
+      <form [formGroup]="leftForm">
+        <div class="form-grid">
+
+          <!-- Academic year -->
+          <div class="fg full">
+            <label class="fl" for="left-year">
+              Academic year <span class="req">*</span>
+            </label>
+            <select
+              id="left-year"
+              class="fi"
+              formControlName="academic_year_id"
+              [class.fi-error]="leftForm.get('academic_year_id')?.invalid && leftForm.get('academic_year_id')?.touched"
+            >
+              <option value="">Select academic year</option>
+              <option *ngFor="let y of academicYears" [value]="y.id">
+                {{ y.name }} {{ y.is_current ? '(Current)' : '' }}
+              </option>
+            </select>
+            <div class="field-error"
+              *ngIf="leftForm.get('academic_year_id')?.hasError('required') && leftForm.get('academic_year_id')?.touched">
+              Academic year is required
+            </div>
+          </div>
+
+          <!-- Left date -->
+          <div class="fg">
+            <label class="fl" for="left-date">Left date</label>
+            <input
+              id="left-date"
+              class="fi"
+              type="date"
+              formControlName="left_date"
+            />
+          </div>
+
+          <!-- Reason -->
+          <div class="fg full">
+            <label class="fl" for="left-reason">Reason for leaving</label>
+            <textarea
+              id="left-reason"
+              class="fi fi-textarea"
+              formControlName="reason"
+              placeholder="e.g. Family relocated to another city"
+              rows="3"
+            ></textarea>
+          </div>
+
+        </div>
+      </form>
+    </div>
+
+    <!-- Footer -->
+    <div class="dialog-footer">
+      <button class="btn" (click)="onClose()">
+        {{ step === 'done' ? 'Close' : 'Cancel' }}
+      </button>
+      <button
+        class="btn btn-danger"
+        *ngIf="step !== 'done'"
+        [disabled]="promoting"
+        (click)="confirmMarkLeft()"
+      >
+        <span class="spinner-sm" *ngIf="promoting"></span>
+        <i class="ti ti-user-minus" *ngIf="!promoting" aria-hidden="true"></i>
+        {{ promoting ? 'Processing...' : 'Mark as left' }}
+      </button>
+    </div>
+
+  </ng-container>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- ─── PROMOTE MODE ─────────────────────────────── -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <ng-container *ngIf="mode !== 'mark_left'">
+
+    <!-- ─── STEP 1: Select years ─────────────────── -->
+    <div class="dialog-body" *ngIf="step === 'select'">
+
+      <!-- Single student info -->
+      <div class="student-info-card" *ngIf="mode === 'promote_single' && student">
+        <div class="avatar-md" [ngClass]="'avatar-' + (student.id % 5)">
+          {{ getInitials(student.name) }}
+        </div>
+        <div>
+          <div class="sic-name">{{ student.name }}</div>
+          <div class="sic-sub">{{ student.class_name }} · {{ student.branch_name }}</div>
+        </div>
+      </div>
+
+      <!-- Info box -->
+      <div class="info-box">
+        <i class="ti ti-info-circle" aria-hidden="true"></i>
+        <div>
+          Select the <strong>current academic year</strong> (from) and the
+          <strong>next academic year</strong> (to). All active students will be
+          promoted to the next class automatically.
+        </div>
+      </div>
+
+      <!-- Years loading -->
+      <div class="loading-state" *ngIf="yearsLoading">
+        <mat-spinner diameter="24"></mat-spinner>
+        <span>Loading academic years...</span>
+      </div>
+
+      <!-- Error from preview -->
+      <div class="alert alert-danger" *ngIf="previewError">
+        <i class="ti ti-alert-circle" aria-hidden="true"></i> {{ previewError }}
+      </div>
+
+      <form [formGroup]="form" *ngIf="!yearsLoading">
+        <div class="form-grid">
+
+          <!-- From year -->
+          <div class="fg">
+            <label class="fl" for="from-year">
+              From academic year <span class="req">*</span>
+            </label>
+            <select
+              id="from-year"
+              class="fi"
+              formControlName="from_year_id"
+              [class.fi-error]="form.get('from_year_id')?.invalid && form.get('from_year_id')?.touched"
+            >
+              <option value="">Select year</option>
+              <option *ngFor="let y of academicYears" [value]="y.id">
+                {{ y.name }} {{ y.is_current ? '(Current)' : '' }}
+              </option>
+            </select>
+            <div class="field-error"
+              *ngIf="form.get('from_year_id')?.hasError('required') && form.get('from_year_id')?.touched">
+              From year is required
+            </div>
+          </div>
+
+          <!-- Arrow -->
+          <div class="arrow-col">
+            <i class="ti ti-arrow-right" aria-hidden="true"></i>
+          </div>
+
+          <!-- To year -->
+          <div class="fg">
+            <label class="fl" for="to-year">
+              To academic year <span class="req">*</span>
+            </label>
+            <select
+              id="to-year"
+              class="fi"
+              formControlName="to_year_id"
+              [class.fi-error]="form.get('to_year_id')?.invalid && form.get('to_year_id')?.touched"
+            >
+              <option value="">Select year</option>
+              <option *ngFor="let y of academicYears" [value]="y.id">
+                {{ y.name }} {{ y.is_current ? '(Current)' : '' }}
+              </option>
+            </select>
+            <div class="field-error"
+              *ngIf="form.get('to_year_id')?.hasError('required') && form.get('to_year_id')?.touched">
+              To year is required
+            </div>
+          </div>
+
+        </div>
+      </form>
+    </div>
+
+    <!-- ─── STEP 2: Preview ───────────────────────── -->
+    <div class="dialog-body" *ngIf="step === 'preview'">
+
+      <!-- Year summary -->
+      <div class="year-summary-bar">
+        <div class="ys-item">
+          <span class="ys-label">From</span>
+          <span class="badge badge-class">{{ fromYearName }}</span>
+        </div>
+        <i class="ti ti-arrow-right ys-arrow" aria-hidden="true"></i>
+        <div class="ys-item">
+          <span class="ys-label">To</span>
+          <span class="badge badge-promoted">{{ toYearName }}</span>
+        </div>
+        <div class="ys-count">
+          <i class="ti ti-users" aria-hidden="true"></i>
+          {{ enrollments.length }} student{{ enrollments.length !== 1 ? 's' : '' }} will be promoted
+        </div>
+      </div>
+
+      <!-- Preview loading -->
+      <div class="loading-state" *ngIf="previewLoading">
+        <mat-spinner diameter="24"></mat-spinner>
+        <span>Loading students...</span>
+      </div>
+
+      <!-- Preview error -->
+      <div class="alert alert-danger" *ngIf="previewError">
+        <i class="ti ti-alert-circle" aria-hidden="true"></i> {{ previewError }}
+      </div>
+
+      <!-- Empty -->
+      <div class="empty-state" *ngIf="!previewLoading && enrollments.length === 0 && !previewError">
+        <i class="ti ti-inbox" aria-hidden="true"></i>
+        <div>No active students found for this academic year</div>
+      </div>
+
+      <!-- Student table -->
+      <div class="table-card" *ngIf="!previewLoading && enrollments.length > 0">
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Current class</th>
+                <th>Branch</th>
+                <th>Roll no.</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let e of enrollments" class="data-row">
+                <td>
+                  <div class="student-cell">
+                    <div class="avatar-sm" [ngClass]="'avatar-' + (e.student_id % 5)">
+                      {{ getInitials(e.student_name) }}
+                    </div>
+                    <span class="font-medium">{{ e.student_name }}</span>
+                  </div>
+                </td>
+                <td>
+                  <span class="badge badge-class">{{ e.class_name }}</span>
+                </td>
+                <td class="text-muted">{{ e.branch_name }}</td>
+                <td class="text-muted">{{ e.roll_number }}</td>
+                <td>
+                  <span class="badge" [ngClass]="getStatusClass(e.status)">
+                    {{ e.status }}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ─── STEP 3: Confirm ───────────────────────── -->
+    <div class="dialog-body" *ngIf="step === 'confirm'">
+
+      <div class="confirm-card">
+        <div class="confirm-icon">
+          <i class="ti ti-arrow-up" aria-hidden="true"></i>
+        </div>
+        <div class="confirm-title">Confirm promotion</div>
+        <div class="confirm-sub">
+          You are about to promote
+          <strong>{{ enrollments.length }} student{{ enrollments.length !== 1 ? 's' : '' }}</strong>
+          from <strong>{{ fromYearName }}</strong> to <strong>{{ toYearName }}</strong>.
+        </div>
+
+        <div class="confirm-details">
+          <div class="confirm-row">
+            <i class="ti ti-check confirm-check" aria-hidden="true"></i>
+            Current enrollment status will be set to <strong>Promoted</strong>
+          </div>
+          <div class="confirm-row">
+            <i class="ti ti-check confirm-check" aria-hidden="true"></i>
+            New enrollments will be created in <strong>{{ toYearName }}</strong>
+          </div>
+          <div class="confirm-row">
+            <i class="ti ti-check confirm-check" aria-hidden="true"></i>
+            Students already in the next class will be skipped
+          </div>
+          <div class="confirm-row">
+            <i class="ti ti-check confirm-check" aria-hidden="true"></i>
+            Students in last class will be marked as <strong>Graduated</strong>
+          </div>
+          <div class="confirm-row">
+            <i class="ti ti-check confirm-check" aria-hidden="true"></i>
+            All history (attendance, fees, results) is preserved
+          </div>
+        </div>
+
+        <!-- Promote error -->
+        <div class="alert alert-danger" *ngIf="promoteError">
+          <i class="ti ti-alert-circle" aria-hidden="true"></i> {{ promoteError }}
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ─── STEP 4: Done ─────────────────────────── -->
+    <div class="dialog-body" *ngIf="step === 'done'">
+      <div class="success-state">
+        <div class="success-icon">
+          <i class="ti ti-check" aria-hidden="true"></i>
+        </div>
+        <div class="success-title">Promotion complete!</div>
+        <div class="success-sub">{{ promoteSuccess }}</div>
+        <div class="success-stats">
+          <div class="ss-item">
+            <div class="ss-val">{{ enrollments.length }}</div>
+            <div class="ss-lbl">Students promoted</div>
+          </div>
+          <div class="ss-item">
+            <div class="ss-val">{{ fromYearName }}</div>
+            <div class="ss-lbl">From year</div>
+          </div>
+          <div class="ss-item">
+            <div class="ss-val">{{ toYearName }}</div>
+            <div class="ss-lbl">To year</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── Footer ────────────────────────────────── -->
+    <div class="dialog-footer">
+
+      <!-- Step 1 -->
+      <ng-container *ngIf="step === 'select'">
+        <button class="btn" (click)="onClose()">Cancel</button>
+        <button
+          class="btn btn-primary"
+          [disabled]="previewLoading"
+          (click)="loadPreview()"
+        >
+          <span class="spinner-sm" *ngIf="previewLoading"></span>
+          <i class="ti ti-eye" *ngIf="!previewLoading" aria-hidden="true"></i>
+          {{ previewLoading ? 'Loading...' : 'Preview students' }}
+        </button>
+      </ng-container>
+
+      <!-- Step 2 -->
+      <ng-container *ngIf="step === 'preview'">
+        <button class="btn" (click)="goBack()">
+          <i class="ti ti-arrow-left" aria-hidden="true"></i> Back
+        </button>
+        <button
+          class="btn btn-primary"
+          [disabled]="enrollments.length === 0"
+          (click)="step = 'confirm'"
+        >
+          <i class="ti ti-arrow-right" aria-hidden="true"></i>
+          Continue to confirm
+        </button>
+      </ng-container>
+
+      <!-- Step 3 -->
+      <ng-container *ngIf="step === 'confirm'">
+        <button class="btn" (click)="step = 'preview'">
+          <i class="ti ti-arrow-left" aria-hidden="true"></i> Back
+        </button>
+        <button
+          class="btn btn-primary"
+          [disabled]="promoting"
+          (click)="confirmPromote()"
+        >
+          <span class="spinner-sm" *ngIf="promoting"></span>
+          <i class="ti ti-arrow-up" *ngIf="!promoting" aria-hidden="true"></i>
+          {{ promoting ? 'Promoting...' : 'Promote ' + enrollments.length + ' students' }}
+        </button>
+      </ng-container>
+
+      <!-- Step 4 -->
+      <ng-container *ngIf="step === 'done'">
+        <button class="btn btn-primary" (click)="onClose()">
+          <i class="ti ti-check" aria-hidden="true"></i> Done
+        </button>
+      </ng-container>
+
+    </div>
+
+  </ng-container>
+
+</div>

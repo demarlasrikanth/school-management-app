@@ -1,15 +1,15 @@
-// ─── Variables ──────────────────────────────────────
+// ─── Variables ───────────────────────────────────────
 $primary     : #185FA5;
 $primary-lt  : #E6F1FB;
 $primary-dk  : #0C447C;
 $success     : #3B6D11;
 $success-lt  : #EAF3DE;
+$warning     : #633806;
+$warning-lt  : #FAEEDA;
 $danger      : #A32D2D;
 $danger-lt   : #FCEBEB;
-$male-color  : #3C3489;
-$male-lt     : #EEEDFE;
-$female-color: #72243E;
-$female-lt   : #FBEAF0;
+$promote     : #085041;
+$promote-lt  : #E1F5EE;
 $border      : rgba(0, 0, 0, 0.12);
 $text-1      : #1a1a1a;
 $text-2      : #555;
@@ -17,7 +17,7 @@ $text-3      : #888;
 $radius      : 8px;
 $radius-lg   : 12px;
 
-// ─── Avatar color map ────────────────────────────────
+// ─── Avatar ramps ────────────────────────────────────
 $avatars: (
   0: (#E6F1FB, #0C447C),
   1: (#EEEDFE, #3C3489),
@@ -25,326 +25,338 @@ $avatars: (
   3: (#E1F5EE, #085041),
   4: (#FAEEDA, #633806),
 );
-
-@each $i, $colors in $avatars {
+@each $i, $c in $avatars {
   .avatar-#{$i} {
-    background: nth($colors, 1);
-    color: nth($colors, 2);
+    background: nth($c, 1);
+    color:      nth($c, 2);
   }
 }
 
 // ─── Layout ──────────────────────────────────────────
 .student-list {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  display        : flex;
+  flex-direction : column;
+  gap            : 16px;
 }
 
 // ─── Stats ───────────────────────────────────────────
 .stats-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 12px;
+  display               : grid;
+  grid-template-columns : repeat(auto-fit, minmax(140px, 1fr));
+  gap                   : 12px;
 }
 
 .stat-card {
-  background: #f9f9f9;
-  border: 0.5px solid $border;
-  border-radius: $radius;
-  padding: 14px 16px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  background    : #f9f9f9;
+  border        : 0.5px solid $border;
+  border-radius : $radius;
+  padding       : 14px 16px;
+  display       : flex;
+  align-items   : center;
+  gap           : 12px;
 }
 
 .stat-icon {
-  font-size: 22px;
-  color: $primary;
+  font-size : 22px;
+  color     : $primary;
   &.active-icon  { color: $success; }
-  &.male-icon    { color: $male-color; }
-  &.female-icon  { color: $female-color; }
+  &.male-icon    { color: #3C3489;  }
+  &.female-icon  { color: #72243E;  }
 }
 
-
-.stat-label {
-  font-size: 12px;
-  color: $text-3;
-  margin-bottom: 2px;
-}
-
-.stat-value {
-  font-size: 20px;
-  font-weight: 500;
-  color: $text-1;
-}
+.stat-label { font-size: 12px; color: $text-3; margin-bottom: 2px; }
+.stat-value { font-size: 20px; font-weight: 500; color: $text-1; }
 
 // ─── Toolbar ─────────────────────────────────────────
 .toolbar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
+  display     : flex;
+  align-items : center;
+  gap         : 10px;
+  flex-wrap   : wrap;
 }
 
 .search-wrap {
-  flex: 1;
-  min-width: 200px;
-  position: relative;
-  display: flex;
+  flex       : 1;
+  min-width  : 200px;
+  position   : relative;
+  display    : flex;
   align-items: center;
 }
 
 .search-icon {
-  position: absolute;
-  left: 10px;
-  font-size: 16px;
-  color: $text-3;
-  pointer-events: none;
+  position       : absolute;
+  left           : 10px;
+  font-size      : 16px;
+  color          : $text-3;
+  pointer-events : none;
 }
 
 .search-input {
-  width: 100%;
-  padding: 8px 12px 8px 34px;
-  border: 0.5px solid $border;
-  border-radius: $radius;
-  font-size: 13px;
-  background: #f9f9f9;
-  color: $text-1;
-  outline: none;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  width         : 100%;
+  padding       : 8px 12px 8px 34px;
+  border        : 0.5px solid $border;
+  border-radius : $radius;
+  font-size     : 13px;
+  background    : #f9f9f9;
+  color         : $text-1;
+  outline       : none;
+  transition    : border-color .15s, box-shadow .15s;
 
   &:focus {
-    border-color: $primary;
-    box-shadow: 0 0 0 3px rgba($primary, 0.12);
-    background: #fff;
+    border-color : $primary;
+    box-shadow   : 0 0 0 3px rgba($primary, .12);
+    background   : #fff;
   }
 }
 
 .filters {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
+  display   : flex;
+  gap       : 8px;
+  flex-wrap : wrap;
 }
 
 .filter-select {
-  font-size: 13px;
-  padding: 7px 10px;
-  border: 0.5px solid $border;
-  border-radius: $radius;
-  background: #f9f9f9;
-  color: $text-1;
-  cursor: pointer;
-  outline: none;
-
+  font-size     : 13px;
+  padding       : 7px 10px;
+  border        : 0.5px solid $border;
+  border-radius : $radius;
+  background    : #f9f9f9;
+  color         : $text-1;
+  cursor        : pointer;
+  outline       : none;
   &:focus { border-color: $primary; }
+}
+
+.toolbar-actions {
+  display    : flex;
+  gap        : 8px;
+  flex-shrink: 0;
+  flex-wrap  : wrap;
 }
 
 // ─── Buttons ─────────────────────────────────────────
 .btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 16px;
-  font-size: 13px;
+  display     : inline-flex;
+  align-items : center;
+  gap         : 6px;
+  padding     : 8px 16px;
+  font-size   : 13px;
   border-radius: $radius;
-  border: 0.5px solid $border;
-  background: #fff;
-  color: $text-1;
-  cursor: pointer;
-  transition: background 0.12s;
+  border      : 0.5px solid $border;
+  background  : #fff;
+  color       : $text-1;
+  cursor      : pointer;
+  transition  : background .12s;
+  white-space : nowrap;
 
   &:hover { background: #f5f5f5; }
 
   &.btn-primary {
-    background: $primary;
-    color: $primary-lt;
-    border-color: $primary;
+    background   : $primary;
+    color        : $primary-lt;
+    border-color : $primary;
     &:hover { background: $primary-dk; }
+  }
+
+  &.btn-promote {
+    background   : $promote-lt;
+    color        : $promote;
+    border-color : lighten($promote, 30%);
+    &:hover { background: darken($promote-lt, 5%); }
   }
 }
 
 // ─── Alert ───────────────────────────────────────────
 .alert {
-  padding: 10px 14px;
-  border-radius: $radius;
-  font-size: 13px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  padding       : 10px 14px;
+  border-radius : $radius;
+  font-size     : 13px;
+  display       : flex;
+  align-items   : center;
+  gap           : 8px;
 
   &.alert-danger {
-    background: $danger-lt;
-    color: $danger;
-    border: 0.5px solid darken($danger-lt, 8%);
+    background   : $danger-lt;
+    color        : $danger;
+    border       : 0.5px solid darken($danger-lt, 8%);
   }
 }
 
-// ─── Table ───────────────────────────────────────────
+// ─── Table card ──────────────────────────────────────
 .table-card {
-  background: #fff;
-  border: 0.5px solid $border;
-  border-radius: $radius-lg;
-  overflow: hidden;
+  background    : #fff;
+  border        : 0.5px solid $border;
+  border-radius : $radius-lg;
+  overflow      : hidden;
 }
 
 .table-responsive { overflow-x: auto; }
 
 .data-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-  table-layout: fixed;
+  width           : 100%;
+  border-collapse : collapse;
+  font-size       : 13px;
 
   th {
-    padding: 10px 16px;
-    text-align: left;
-    font-size: 11px;
-    font-weight: 500;
-    color: $text-3;
-    background: #f9f9f9;
-    border-bottom: 0.5px solid $border;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    white-space: nowrap;
+    padding        : 10px 14px;
+    text-align     : left;
+    font-size      : 11px;
+    font-weight    : 500;
+    color          : $text-3;
+    background     : #f9f9f9;
+    border-bottom  : 0.5px solid $border;
+    text-transform : uppercase;
+    letter-spacing : .06em;
+    white-space    : nowrap;
   }
 
   td {
-    padding: 12px 16px;
-    border-bottom: 0.5px solid $border;
-    color: $text-1;
-    vertical-align: middle;
+    padding        : 11px 14px;
+    border-bottom  : 0.5px solid $border;
+    color          : $text-1;
+    vertical-align : middle;
   }
 
-  tr:last-child td { border-bottom: none; }
-
-  .data-row {
-    transition: background 0.1s;
-    &:hover td { background: #fafafa; }
-  }
+  tr:last-child td   { border-bottom: none; }
+  .data-row:hover td { background: #fafafa; }
 }
 
+// ─── Loading / empty ─────────────────────────────────
 .loading-row,
 .empty-row {
-  text-align: center;
-  padding: 48px !important;
-  color: $text-3;
+  text-align : center;
+  padding    : 48px !important;
+  color      : $text-3;
 }
 
 .empty-icon {
-  font-size: 36px;
-  display: block;
-  margin-bottom: 8px;
+  font-size     : 36px;
+  display       : block;
+  margin-bottom : 8px;
 }
 
 .spinner {
-  display: inline-block;
-  width: 16px;
-  height: 16px;
-  border: 2px solid rgba($primary, 0.2);
-  border-top-color: $primary;
-  border-radius: 50%;
-  animation: spin 0.7s linear infinite;
-  vertical-align: middle;
-  margin-right: 8px;
+  display          : inline-block;
+  width            : 16px;
+  height           : 16px;
+  border           : 2px solid rgba($primary, .2);
+  border-top-color : $primary;
+  border-radius    : 50%;
+  animation        : spin .7s linear infinite;
+  vertical-align   : middle;
+  margin-right     : 8px;
 }
 
 @keyframes spin { to { transform: rotate(360deg); } }
 
 // ─── Student cell ─────────────────────────────────────
 .student-cell {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  display     : flex;
+  align-items : center;
+  gap         : 10px;
 }
 
 .avatar {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  font-weight: 500;
-  flex-shrink: 0;
+  width           : 34px;
+  height          : 34px;
+  border-radius   : 50%;
+  display         : flex;
+  align-items     : center;
+  justify-content : center;
+  font-size       : 12px;
+  font-weight     : 500;
+  flex-shrink     : 0;
 }
 
 .student-name { font-weight: 500; font-size: 13px; color: $text-1; }
-.student-sub  { font-size: 11px; color: $text-3; }
+.student-sub  { font-size: 11px; color: $text-3; margin-top: 1px; }
 .text-muted   { font-size: 12px; color: $text-2; }
 
 // ─── Badges ──────────────────────────────────────────
 .badge {
-  display: inline-block;
-  font-size: 11px;
-  padding: 3px 9px;
-  border-radius: 20px;
-  font-weight: 500;
+  display       : inline-block;
+  font-size     : 11px;
+  padding       : 3px 9px;
+  border-radius : 20px;
+  font-weight   : 500;
 
-  &.badge-active   { background: $success-lt;  color: $success;       }
-  &.badge-inactive { background: #f1f1f1;       color: $text-2;        }
-  &.badge-class    { background: $primary-lt;   color: $primary-dk;    }
-  &.badge-male     { background: $male-lt;      color: $male-color;    }
-  &.badge-female   { background: $female-lt;    color: $female-color;  }
+  &.badge-active   { background: $success-lt; color: $success;    }
+  &.badge-inactive { background: #f1f1f1;      color: $text-2;    }
+  &.badge-class    { background: $primary-lt;  color: $primary-dk; }
+  &.badge-male     { background: #EEEDFE;      color: #3C3489;    }
+  &.badge-female   { background: #FBEAF0;      color: #72243E;    }
 }
 
 // ─── Action buttons ───────────────────────────────────
-.action-btns { display: flex; gap: 6px; }
+.action-btns {
+  display   : flex;
+  gap       : 5px;
+  flex-wrap : wrap;
+}
 
 .icon-btn {
-  width: 30px;
-  height: 30px;
-  border-radius: $radius;
-  border: 0.5px solid $border;
-  background: #fff;
-  color: $text-2;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 15px;
-  transition: all 0.12s;
+  width           : 28px;
+  height          : 28px;
+  border-radius   : $radius;
+  border          : 0.5px solid $border;
+  background      : #fff;
+  color           : $text-2;
+  cursor          : pointer;
+  display         : inline-flex;
+  align-items     : center;
+  justify-content : center;
+  font-size       : 14px;
+  transition      : all .12s;
 
-  &:hover {
-    background: #f5f5f5;
-    color: $text-1;
+  &:hover          { background: #f5f5f5;   color: $text-1; }
+
+  &.promote:hover  {
+    background   : $promote-lt;
+    color        : $promote;
+    border-color : lighten($promote, 30%);
+  }
+
+  &.left-btn:hover {
+    background   : $warning-lt;
+    color        : $warning;
+    border-color : lighten($warning, 20%);
   }
 
   &.danger:hover {
-    background: $danger-lt;
-    color: $danger;
-    border-color: lighten($danger, 20%);
+    background   : $danger-lt;
+    color        : $danger;
+    border-color : lighten($danger, 20%);
   }
 }
 
 // ─── Pagination ───────────────────────────────────────
 .pagination {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 16px;
-  border-top: 0.5px solid $border;
-  font-size: 12px;
-  color: $text-3;
+  display         : flex;
+  align-items     : center;
+  justify-content : space-between;
+  padding         : 10px 14px;
+  border-top      : 0.5px solid $border;
+  font-size       : 12px;
+  color           : $text-3;
 }
 
 .pag-btns { display: flex; gap: 4px; }
 
 .pag-btn {
-  width: 30px;
-  height: 30px;
-  border-radius: $radius;
-  border: 0.5px solid $border;
-  background: #fff;
-  color: $text-2;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  transition: all 0.12s;
+  width           : 28px;
+  height          : 28px;
+  border-radius   : $radius;
+  border          : 0.5px solid $border;
+  background      : #fff;
+  color           : $text-2;
+  cursor          : pointer;
+  display         : flex;
+  align-items     : center;
+  justify-content : center;
+  font-size       : 13px;
+  transition      : all .12s;
 
-  &:hover   { background: #f5f5f5; }
-  &.active  { background: $primary; color: $primary-lt; border-color: $primary; }
-  &:disabled { opacity: 0.4; cursor: not-allowed; }
+  &:hover    { background: #f5f5f5; }
+  &.active   { background: $primary; color: $primary-lt; border-color: $primary; }
+  &:disabled { opacity: .4; cursor: not-allowed; }
 }
