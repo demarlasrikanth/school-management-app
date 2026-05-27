@@ -1,0 +1,210 @@
+<div class="time-table-list">
+
+  <form [formGroup]="searchForm" (ngSubmit)="load()" class="toolbar">
+    <div class="search-wrap" style="display: flex; gap: 16px; flex-wrap: wrap; flex: 1; align-items: flex-end;">
+
+      <div class="fg" style="margin-bottom: 0; min-width: 200px;">
+        <label class="fl" for="branch">Branch <span class="req">*</span></label>
+        <select id="branch" class="fi" formControlName="branch_id"
+          [class.fi-error]="hasSearchError('branch_id', 'required')" (change)="loadClasses()">
+          <option [ngValue]="null" disabled>Select Branch</option>
+          <option *ngFor="let b of branches" [value]="b.id">{{ b.name }}</option>
+        </select>
+        <div class="field-error" *ngIf="hasSearchError('branch_id', 'required')">
+          Branch is required
+        </div>
+      </div>
+
+      <div class="fg" style="margin-bottom: 0; min-width: 200px;">
+        <label class="fl" for="classes">Class <span class="req">*</span></label>
+        <select id="classes" class="fi" formControlName="class_id"
+          [class.fi-error]="hasSearchError('class_id', 'required')">
+          <option [ngValue]="null" disabled>Select Class</option>
+          <option *ngFor="let c of classes" [value]="c.id">{{ c.name }}</option>
+        </select>
+        <div class="field-error" *ngIf="hasSearchError('class_id', 'required')">
+          Class is required
+        </div>
+      </div>
+
+      <div class="fg" style="margin-bottom: 0; min-width: 160px;">
+        <label class="fl" for="day">Day <span class="req">*</span></label>
+        <select id="day" class="fi" formControlName="day" [class.fi-error]="hasSearchError('day', 'required')">
+          <option value="" disabled>Select day</option>
+          <option *ngFor="let d of DAYS" [value]="d">{{ DAY_LABELS[d] }}</option>
+        </select>
+        <div class="field-error" *ngIf="hasSearchError('day', 'required')">
+          Day is required
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" [disabled]="loading" aria-label="Search Timetable">
+        <span class="spinner" *ngIf="loading" style="margin-right: 4px; width: 12px; height: 12px;"></span>
+        <i class="ti ti-search" *ngIf="!loading" aria-hidden="true"></i> Search
+      </button>
+
+      <button type="button" *ngIf="role?.can_edit && !showForm" class="btn btn-secondary" (click)="openAdd()">
+        <i class="ti ti-plus"></i> Add Entry
+      </button>
+    </div>
+  </form>
+
+  <div class="table-card" *ngIf="showForm" style="padding: 16px; margin-top: 16px;">
+    <h3 class="class-name" style="margin-bottom: 12px;">{{ editingEntry ? 'Edit Allocation Slot' : 'New Schedule Slot' }}</h3>
+    <div class="alert alert-danger" *ngIf="saveError" style="margin-bottom: 12px;">{{ saveError }}</div>
+
+    <form [formGroup]="inlineForm" (ngSubmit)="onSave()" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+      <div class="fg">
+        <label class="fl">Day Block *</label>
+        <select class="fi" formControlName="day" [class.fi-error]="hasInlineError('day', 'required')">
+          <option value="" disabled>Choose Day</option>
+          <option *ngFor="let d of DAYS" [value]="d">{{ DAY_LABELS[d] }}</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label class="fl">Subject *</label>
+        <input type="text" class="fi" formControlName="subject" placeholder="e.g. Mathematics" [class.fi-error]="hasInlineError('subject', 'required')">
+      </div>
+      <div class="fg">
+        <label class="fl">Teacher Assigned *</label>
+        <select class="fi" formControlName="teacher_id" [class.fi-error]="hasInlineError('teacher_id', 'required')">
+          <option [ngValue]="null" disabled>Select Instructor</option>
+          <option *ngFor="let t of teachers" [value]="t.id">{{ t.name }}</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label class="fl">Start Time *</label>
+        <input type="time" class="fi" formControlName="start_time" [class.fi-error]="hasInlineError('start_time', 'required')">
+      </div>
+      <div class="fg">
+        <label class="fl">End Time *</label>
+        <input type="time" class="fi" formControlName="end_time" [class.fi-error]="hasInlineError('end_time', 'required')">
+      </div>
+      <div style="grid-column: 1/-1; display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px;">
+        <button type="button" class="btn" (click)="cancelForm()" [disabled]="saving">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving">Save Entry</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="alert alert-danger" *ngIf="error" role="alert" style="margin-top: 12px;">
+    <i class="ti ti-alert-circle" aria-hidden="true"></i> {{ error }}
+  </div>
+
+  <div class="table-card" *ngIf="loading" style="margin-top: 16px;">
+    <div class="loading-row">
+      <span class="spinner"></span>
+      <span>Querying requested timetable metrics...</span>
+    </div>
+  </div>
+
+  <div class="table-card" *ngIf="!loading && entries.length === 0 && !error" style="margin-top: 16px;">
+    <div class="empty-row">
+      <i class="ti ti-calendar-off empty-icon" style="color: #888;"></i>
+      <div>Please select a branch, class, and a day above to query details.</div>
+    </div>
+  </div>
+
+  <div class="stats-row" *ngIf="!loading && entries.length > 0 && viewMode === 'grid'"
+    style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); align-items: start; margin-top: 16px;">
+
+    <div class="table-card" style="background: #f9f9f9; display: flex; flex-direction: column;">
+      <div class="class-cell" style="padding: 10px 14px; background: #fff; border-bottom: 0.5px solid rgba(0,0,0,0.12);">
+        <div class="class-name">
+          <!-- {{ DAY_LABELS[searchForm.get('day')?.value] }} Allocations -->
+        </div>
+      </div>
+
+      <div style="padding: 10px; display: flex; flex-direction: column; gap: 8px;">
+        <div *ngFor="let entry of filteredEntries" class="stat-card"
+          [style.background]="hasConflict(entry) ? '#FCEBEB' : '#fff'"
+          [style.border-color]="hasConflict(entry) ? '#A32D2D' : 'rgba(0,0,0,0.12)'"
+          style="flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px; position: relative;">
+
+          <div class="class-avatar" [ngClass]="'avatar-' + getSubjectIndex(entry.subject)"
+            style="width: 24px; height: 24px; font-size: 9px; border-radius: 4px;">
+            {{ entry.subject.substring(0,2).toUpperCase() }}
+          </div>
+
+          <div style="width: 100%;">
+            <div class="class-name" style="font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 32px;">
+              {{ entry.subject }}
+            </div>
+            <div class="schedule-cell" style="font-size: 11px; color: #555;">
+              {{ formatTime(entry.start_time) }} - {{ formatTime(entry.end_time) }}
+            </div>
+            <div class="class-sub" style="font-size: 11px;">
+              <i class="ti ti-school"></i> {{ entry.teacher_name }}
+            </div>
+          </div>
+
+          <span class="badge badge-inactive" *ngIf="hasConflict(entry)" style="background: #A32D2D; color: #fff; font-size: 9px; padding: 2px 6px; border-radius: 4px;">
+            Conflict
+          </span>
+
+          <div class="action-btns" *ngIf="role?.can_edit" style="position: absolute; top: 6px; right: 6px;">
+            <button type="button" class="icon-btn" style="width:22px; height:22px; font-size:11px;" (click)="openEdit(entry)">
+              <i class="ti ti-edit"></i>
+            </button>
+            <button type="button" class="icon-btn danger" style="width:22px; height:22px; font-size:11px;" (click)="onDelete(entry)">
+              <i class="ti ti-trash"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-card" *ngIf="!loading && entries.length > 0 && viewMode === 'list'" style="margin-top: 16px;">
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Time Frame</th>
+            <th>Subject Block Title</th>
+            <th>Assigned Teacher</th>
+            <th *ngIf="role?.can_edit" style="text-align: right; padding-right: 14px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let entry of filteredEntries" class="data-row" [style.background]="hasConflict(entry) ? '#FCEBEB' : ''">
+            <td>
+              <div class="room-badge" style="font-weight: 500; color: #1a1a1a;">
+                <i class="ti ti-clock"></i>
+                {{ formatTime(entry.start_time) }} &ndash; {{ formatTime(entry.end_time) }}
+                <span class="text-muted" style="margin-left: 6px; font-size: 11px;">
+                  ({{ getDuration(entry.start_time, entry.end_time) }})
+                </span>
+              </div>
+            </td>
+            <td>
+              <div class="class-cell">
+                <div class="class-avatar" [ngClass]="'avatar-' + getSubjectIndex(entry.subject)"
+                  style="width: 28px; height: 28px; font-size: 10px;">
+                  {{ entry.subject.substring(0, 2).toUpperCase() }}
+                </div>
+                <div>
+                  <div class="class-name">{{ entry.subject }}</div>
+                  <span class="badge badge-inactive" *ngIf="hasConflict(entry)"
+                    style="background: #A32D2D; color: #fff; font-size: 9px; padding: 1px 4px;">
+                    Conflict
+                  </span>
+                </div>
+              </div>
+            </td>
+            <td class="text-muted">
+              <i class="ti ti-user" style="margin-right: 4px; color: #888;"></i>{{ entry.teacher_name }}
+            </td>
+            <td *ngIf="role?.can_edit" style="text-align: right; padding-right: 14px;">
+              <div class="action-btns" style="justify-content: flex-end;">
+                <button type="button" class="icon-btn" (click)="openEdit(entry)"><i class="ti ti-edit"></i></button>
+                <button type="button" class="icon-btn danger" (click)="onDelete(entry)"><i class="ti ti-trash"></i></button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>

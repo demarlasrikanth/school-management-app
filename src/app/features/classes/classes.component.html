@@ -1,0 +1,231 @@
+<div class="classes-list">
+
+  <!-- ─── Stats Row ─────────────────────────────── -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <i class="ti ti-layout-grid stat-icon" aria-hidden="true"></i>
+      <div class="stat-body">
+        <div class="stat-label">Total classes</div>
+        <div class="stat-value">{{ classes.length }}</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <i class="ti ti-check stat-icon active-icon" aria-hidden="true"></i>
+      <div class="stat-body">
+        <div class="stat-label">Active</div>
+        <div class="stat-value">{{ activeCount }}</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <i class="ti ti-git-branch stat-icon branch-icon" aria-hidden="true"></i>
+      <div class="stat-body">
+        <div class="stat-label">Branches</div>
+        <div class="stat-value">{{ branchNames.length }}</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <i class="ti ti-users stat-icon students-icon" aria-hidden="true"></i>
+      <div class="stat-body">
+        <div class="stat-label">Inactive</div>
+        <div class="stat-value">{{ classes.length - activeCount }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Toolbar ───────────────────────────────── -->
+  <div class="toolbar">
+    <div class="search-wrap">
+      <i class="ti ti-search search-icon" aria-hidden="true"></i>
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Search by class name, room..."
+        [formControl]="searchCtrl"
+        aria-label="Search classes"
+      />
+    </div>
+    <div class="filters">
+      <select
+        class="filter-select"
+        [(ngModel)]="filterStatus"
+        (change)="onFilter()"
+        aria-label="Filter by status"
+      >
+        <option value="">All status</option>
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+      </select>
+      <select
+        class="filter-select"
+        [(ngModel)]="filterBranch"
+        (change)="onFilter()"
+        aria-label="Filter by branch"
+      >
+        <option value="">All branches</option>
+        <option *ngFor="let b of branchNames" [value]="b">{{ b }}</option>
+      </select>
+    </div>
+    <button
+      class="btn btn-primary"
+      *ngIf="role.can_create"
+      (click)="openView('add')"
+      aria-label="Add new class"
+    >
+      <i class="ti ti-plus" aria-hidden="true"></i> Add class
+    </button>
+  </div>
+
+  <!-- ─── Error ─────────────────────────────────── -->
+  <div class="alert alert-danger" *ngIf="error" role="alert">
+    <i class="ti ti-alert-circle" aria-hidden="true"></i> {{ error }}
+  </div>
+
+  <!-- ─── Table ────────────────────────────────── -->
+  <div class="table-card">
+    <div class="table-responsive">
+      <table class="data-table" aria-label="Classes table">
+        <thead>
+          <tr>
+            <th scope="col">Class</th>
+            <th scope="col">Branch</th>
+            <th scope="col">School</th>
+            <th scope="col">Room</th>
+            <th scope="col">Schedule</th>
+            <th scope="col">Status</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+
+          <!-- Loading -->
+          <tr *ngIf="loading">
+            <td colspan="7" class="loading-row">
+              <div class="spinner" role="status" aria-label="Loading"></div>
+              Loading classes...
+            </td>
+          </tr>
+
+          <!-- Empty -->
+          <tr *ngIf="!loading && pagedClasses.length === 0">
+            <td colspan="7" class="empty-row">
+              <i class="ti ti-inbox empty-icon" aria-hidden="true"></i>
+              <div>No classes found</div>
+            </td>
+          </tr>
+
+          <!-- Data rows -->
+          <tr *ngFor="let c of pagedClasses" class="data-row">
+
+            <!-- Class name + avatar -->
+            <td>
+              <div class="class-cell">
+                <div class="class-avatar" [ngClass]="'avatar-' + (c.id % 5)">
+                  {{ getInitials(c.name) }}
+                </div>
+                <div class="class-info">
+                  <div class="class-name">{{ c.name }}</div>
+                  <div class="class-sub">{{ c.school_name }}</div>
+                </div>
+              </div>
+            </td>
+
+            <!-- Branch -->
+            <td>
+              <span class="badge badge-branch">{{ c.branch_name }}</span>
+            </td>
+
+            <!-- School -->
+            <td class="text-muted">{{ c.school_name }}</td>
+
+            <!-- Room -->
+            <td>
+              <span class="room-badge" *ngIf="c.room">
+                <i class="ti ti-door" aria-hidden="true"></i> {{ c.room }}
+              </span>
+              <span class="text-muted" *ngIf="!c.room">—</span>
+            </td>
+
+            <!-- Schedule -->
+            <td class="text-muted schedule-cell">{{ c.schedule || '—' }}</td>
+
+            <!-- Status -->
+            <td>
+              <span
+                class="badge"
+                [ngClass]="c.is_active ? 'badge-active' : 'badge-inactive'"
+              >
+                {{ c.is_active ? 'Active' : 'Inactive' }}
+              </span>
+            </td>
+
+            <!-- Actions -->
+            <td>
+              <div class="action-btns">
+                <button
+                  class="icon-btn"
+                  matTooltip="View details"
+                  aria-label="View class details"
+                  (click)="openView('view', c)"
+                >
+                  <i class="ti ti-eye" aria-hidden="true"></i>
+                </button>
+                <button
+                  class="icon-btn"
+                  matTooltip="Edit"
+                  aria-label="Edit class"
+                  *ngIf="role.can_edit"
+                  (click)="openView('edit', c)"
+                >
+                  <i class="ti ti-edit" aria-hidden="true"></i>
+                </button>
+                <button
+                  class="icon-btn danger"
+                  matTooltip="Delete"
+                  aria-label="Delete class"
+                  *ngIf="role.can_delete"
+                  (click)="onDelete(c)"
+                >
+                  <i class="ti ti-trash" aria-hidden="true"></i>
+                </button>
+              </div>
+            </td>
+
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ─── Pagination ─────────────────────────── -->
+    <div class="pagination" *ngIf="!loading && classes.length > 0">
+      <span class="pag-info">
+        Showing {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, total) }} of {{ total }}
+      </span>
+      <div class="pag-btns">
+        <button
+          class="pag-btn"
+          [disabled]="page === 1"
+          (click)="page = page - 1"
+          aria-label="Previous page"
+        >
+          <i class="ti ti-chevron-left" aria-hidden="true"></i>
+        </button>
+        <button
+          *ngFor="let p of pages"
+          class="pag-btn"
+          [class.active]="p === page"
+          (click)="page = p"
+          [attr.aria-current]="p === page ? 'page' : null"
+        >{{ p }}</button>
+        <button
+          class="pag-btn"
+          [disabled]="page === pages.length"
+          (click)="page = page + 1"
+          aria-label="Next page"
+        >
+          <i class="ti ti-chevron-right" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>

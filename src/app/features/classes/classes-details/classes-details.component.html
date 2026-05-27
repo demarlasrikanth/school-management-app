@@ -1,0 +1,236 @@
+<div class="dialog-container">
+
+  <div class="dialog-header">
+    <div class="header-left">
+
+      <div
+        *ngIf="cls"
+        class="header-avatar"
+        [ngClass]="'avatar-' + (cls.id % 5)"
+      >
+        </div>
+
+      <div *ngIf="!cls" class="header-icon-new">
+        <i class="ti ti-layout-grid" aria-hidden="true"></i>
+      </div>
+
+      <div>
+        <div class="dialog-title">{{ dialogTitle }}</div>
+        <div class="dialog-sub" *ngIf="cls">
+          {{ cls.branch_name }} · {{ cls.school_name }}
+        </div>
+        <div class="dialog-sub" *ngIf="!cls">
+          Fill in details to create a new class
+        </div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button
+        class="btn btn-sm"
+        *ngIf="isView && role?.can_edit"
+        (click)="switchToEdit()"
+        aria-label="Edit class"
+      >
+        <i class="ti ti-edit" aria-hidden="true"></i> Edit
+      </button>
+
+      <button class="icon-close" (click)="onClose()" aria-label="Close dialog">
+        <i class="ti ti-x" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="tab-bar" *ngIf="isView">
+    <button
+      class="tab"
+      [class.on]="activeTab === 'details'"
+      (click)="activeTab = 'details'"
+    >
+      <i class="ti ti-info-circle" aria-hidden="true"></i> Details
+    </button>
+  </div>
+
+  <div class="dialog-body" *ngIf="isView && activeTab === 'details' && cls">
+
+    <div class="profile-hero">
+      <div class="avatar-lg" [ngClass]="'avatar-' + (cls.id % 5)">
+        </div>
+      <div>
+        <div class="profile-name">{{ cls.name }}</div>
+        <div class="profile-role">{{ cls.branch_name }} · {{ cls.school_name }}</div>
+        <div class="badge-row">
+          <span class="badge" [ngClass]="cls.is_active ? 'badge-active' : 'badge-inactive'">
+            {{ cls.is_active ? 'Active' : 'Inactive' }}
+          </span>
+          <span class="badge badge-branch">{{ selectedBranchName }}</span>
+          <span class="badge badge-room" *ngIf="cls.room">
+            <i class="ti ti-door" aria-hidden="true"></i> {{ cls.room }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panels-grid">
+
+      <div class="panel">
+        <div class="panel-title">
+          <i class="ti ti-layout-grid" aria-hidden="true"></i> Class info
+        </div>
+        <div class="detail-row">
+          <span class="d-lbl">Class name</span>
+          <span class="d-val">{{ cls.name }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="d-lbl">Room</span>
+          <span class="d-val">{{ cls.room || '—' }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="d-lbl">Schedule</span>
+          <span class="d-val">{{ cls.schedule || '—' }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="d-lbl">Status</span>
+          <span class="badge" [ngClass]="cls.is_active ? 'badge-active' : 'badge-inactive'">
+            {{ cls.is_active ? 'Active' : 'Inactive' }}
+          </span>
+        </div>
+        <div class="detail-row">
+          <span class="d-lbl">Created</span>
+          <span class="d-val">{{ cls.created_at | date:'dd MMM yyyy' }}</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <i class="ti ti-building" aria-hidden="true"></i> School info
+        </div>
+        <div class="detail-row">
+          <span class="d-lbl">School</span>
+          <span class="d-val">{{ cls.school_name }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="d-lbl">Branch</span>
+          <span class="d-val">{{ selectedBranchName }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="d-lbl">Branch ID</span>
+          <span class="d-val">#{{ cls.branch_id }}</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="dialog-body" *ngIf="isAdd || isEdit">
+
+    <div class="alert alert-danger" *ngIf="saveError">
+      <i class="ti ti-alert-circle" aria-hidden="true"></i> {{ saveError }}
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="onSave()">
+
+      <div class="form-section-title">Class information</div>
+      <div class="form-grid">
+
+        <div class="fg">
+          <label class="fl" for="class-name">
+            Class name <span class="req">*</span>
+          </label>
+          <input
+            id="class-name"
+            class="fi"
+            type="text"
+            formControlName="name"
+            placeholder="e.g. Class 6A"
+            [class.fi-error]="hasError('name', 'required') || hasError('name', 'minlength')"
+          />
+          <div class="field-error" *ngIf="hasError('name', 'required')">
+            Class name is required
+          </div>
+          <div class="field-error" *ngIf="hasError('name', 'minlength')">
+            Must be at least 2 characters
+          </div>
+        </div>
+
+        <div class="fg">
+          <label class="fl" for="branch">
+            Branch <span class="req">*</span>
+          </label>
+          <select
+            id="branch"
+            class="fi"
+            formControlName="branch_id"
+            [class.fi-error]="hasError('branch_id', 'required')"
+          >
+            <option [ngValue]="null">
+              {{ branchesLoading ? 'Loading branches...' : 'Select branch' }}
+            </option>
+            <option *for="let b of branches" [value]="b.id">
+              {{ b.name }}
+            </option>
+          </select>
+          <div class="field-error" *ngIf="hasError('branch_id', 'required')">
+            Branch is required
+          </div>
+        </div>
+
+        <div class="fg">
+          <label class="fl" for="room">Room</label>
+          <input
+            id="room"
+            class="fi"
+            type="text"
+            formControlName="room"
+            placeholder="e.g. Room 101"
+          />
+          <div class="field-hint">
+            <i class="ti ti-door" aria-hidden="true"></i> Physical room number or name
+          </div>
+        </div>
+
+        <div class="fg">
+          <label class="fl" for="status">Status</label>
+          <select id="status" class="fi" formControlName="is_active">
+            <option [value]="true">Active</option>
+            <option [value]="false">Inactive</option>
+          </select>
+        </div>
+
+        <div class="fg full">
+          <label class="fl" for="schedule">Schedule</label>
+          <input
+            id="schedule"
+            class="fi"
+            type="text"
+            formControlName="schedule"
+            placeholder="e.g. Mon-Fri 8:00am-2:00pm"
+          />
+          <div class="schedule-preview" *ngIf="form.get('schedule')?.value">
+            <i class="ti ti-clock" aria-hidden="true"></i>
+            {{ form.get('schedule')?.value }}
+          </div>
+        </div>
+
+      </div>
+
+    </form>
+  </div>
+
+  <div class="dialog-footer">
+    <button class="btn" (click)="onClose()">
+      {{ (isAdd || isEdit) ? 'Cancel' : 'Close' }}
+    </button>
+    <button
+      class="btn btn-primary"
+      *ngIf="isAdd || isEdit"
+      [disabled]="saving"
+      (click)="onSave()"
+    >
+      <span class="spinner-sm" *ngIf="saving"></span>
+      <i class="ti ti-check" *ngIf="!saving" aria-hidden="true"></i>
+      {{ saving ? 'Saving...' : (isAdd ? 'Save class' : 'Update class') }}
+    </button>
+  </div>
+
+</div>
