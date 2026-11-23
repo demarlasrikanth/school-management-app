@@ -4,6 +4,7 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { ApiService } from '../../core/services/api.service';
 import { environment } from '../../../environments/environment';
+import { AccessService } from '../../core/services/access.service';
 
 
 
@@ -22,7 +23,7 @@ export class SideNavComponent implements OnInit {
   roleName: string = '';
   sidebar_menu: any;
 
-constructor(private apiService:ApiService,private router:Router){}
+constructor(private apiService:ApiService,private router:Router,private access:AccessService){}
 
   ngOnInit() {
     this.get_sideMenu()
@@ -40,6 +41,7 @@ constructor(private apiService:ApiService,private router:Router){}
     this.apiService.get(environment.roles_service, 'sidebar',user_info.role_id).subscribe({
       next: (res: any) => {
         this.sidebar_menu = res.data;
+        this.access.setMenu(res.data);
         this.roleName=res.data.role
       },
       error: (err) => {
@@ -52,6 +54,7 @@ constructor(private apiService:ApiService,private router:Router){}
     });
   }
   logout() {
+    this.access.clear();
     this.router.navigate(['/login'])
   }
 }

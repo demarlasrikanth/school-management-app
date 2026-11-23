@@ -5,6 +5,18 @@
   flex-shrink: 0;
 }
 
+.info-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.375rem 0.75rem;
+  align-items: center;
+
+  b {
+    text-align: right;
+    min-width: 0; // Required so Bootstrap's .text-truncate works inside CSS Grid
+  }
+}
+
 .school-hover-card {
   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s linear;
   &:hover {

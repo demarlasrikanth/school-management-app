@@ -13,5 +13,5 @@ export const routes: Routes = [
       ...main,
     ],
   },
-  { path: '**', redirectTo: 'login' },
+  // { path: '**', redirectTo: 'login' },
 ];

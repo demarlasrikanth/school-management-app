@@ -1,0 +1,118 @@
+@if (isView && data.record; as r) {
+  <!-- VIEW -->
+  <mat-dialog-content class="pt-4">
+    <div class="d-flex align-items-center gap-3 mb-4">
+      <div class="avatar-box rounded-3 d-flex align-items-center justify-content-center fw-bold fs-5">
+        {{ code(r.name) }}
+      </div>
+      <div class="flex-grow-1">
+        <div class="h5 fw-bold text-dark mb-0">{{ r.name }}</div>
+       <div class="small text-muted">{{ location(r) }}</div>
+      </div>
+      @if (r.is_active) {
+        <span class="badge rounded-pill px-3 py-2 text-success bg-success bg-opacity-10">Active</span>
+      } @else {
+        <span class="badge rounded-pill px-3 py-2 text-secondary bg-secondary bg-opacity-10">Inactive</span>
+      }
+    </div>
+
+    <div class="row g-3 small mb-4">
+      <div class="col-6"><div class="text-muted">Address</div><div class="text-dark">{{ r.address || '—' }}</div></div>
+      <div class="col-6"><div class="text-muted">Phone</div><div class="text-dark">{{ r.phone || '—' }}</div></div>
+      <div class="col-6"><div class="text-muted">Email</div><div class="text-dark">{{ r.email || '—' }}</div></div>
+      <div class="col-6"><div class="text-muted">Principal</div><div class="text-dark">{{ r.principal || '—' }}</div></div>
+      <div class="col-6"><div class="text-muted">Established</div><div class="text-dark">{{ (r.established | date: 'd MMM y') || '—' }}</div></div>
+      <div class="col-6"><div class="text-muted">Added on</div><div class="text-dark">{{ (r.created_at | date: 'd MMM y') || '—' }}</div></div>
+    </div>
+
+    <div class="row text-center g-0 border rounded-3 bg-light overflow-hidden">
+      @for (t of [
+        { label: 'Branches', value: stats()?.total_branches },
+        { label: 'Classes', value: stats()?.total_classes },
+        { label: 'Teachers', value: stats()?.total_teachers },
+        { label: 'Students', value: stats()?.total_students }
+      ]; track t.label) {
+        <div class="col-3 py-2 border-end stat-cell">
+          <div class="h6 mb-0 fw-bold text-dark">{{ t.value != null ? (t.value | number) : '—' }}</div>
+          <div class="text-muted text-uppercase stat-label">{{ t.label }}</div>
+        </div>
+      }
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end" class="px-4 pb-3 gap-2">
+    <button type="button" class="btn btn-light border btn-sm px-3" (click)="close()">Close</button>
+    @if (data.canEdit) {
+      <button type="button" class="btn btn-primary btn-sm px-3" (click)="edit()">Edit school</button>
+    }
+  </mat-dialog-actions>
+} @else {
+  <!-- ADD / EDIT -->
+  <h2 mat-dialog-title class="fw-bold h5 mb-0">{{ title }}</h2>
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <mat-dialog-content class="pt-3">
+      @if (errorMsg()) {
+        <div class="alert alert-danger py-2 small">{{ errorMsg() }}</div>
+      }
+
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="form-label small fw-medium" for="sName">School name <span class="text-danger">*</span></label>
+          <input id="sName" class="form-control" formControlName="name" placeholder="e.g. St. Marys High School"
+                 [class.is-invalid]="invalid('name')" />
+          <div class="invalid-feedback">School name is required.</div>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label small fw-medium" for="sAddr">Address</label>
+          <input id="sAddr" class="form-control" formControlName="address" placeholder="Street address" />
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label small fw-medium" for="sCity">City</label>
+          <input id="sCity" class="form-control" formControlName="city" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-medium" for="sState">State</label>
+          <input id="sState" class="form-control" formControlName="state" />
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label small fw-medium" for="sPhone">Phone</label>
+          <input id="sPhone" class="form-control" formControlName="phone" [class.is-invalid]="invalid('phone')" />
+          <div class="invalid-feedback">Enter a valid phone number.</div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-medium" for="sEmail">Email</label>
+          <input id="sEmail" class="form-control" formControlName="email" [class.is-invalid]="invalid('email')" />
+          <div class="invalid-feedback">Enter a valid email.</div>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label small fw-medium" for="sPrin">Principal</label>
+          <input id="sPrin" class="form-control" formControlName="principal" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-medium" for="sEst">Established</label>
+          <input id="sEst" type="date" class="form-control" formControlName="established" />
+        </div>
+
+        <div class="col-12">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="sActive" formControlName="is_active" />
+            <label class="form-check-label small" for="sActive">Active</label>
+          </div>
+        </div>
+      </div>
+    </mat-dialog-content>
+
+    <mat-dialog-actions align="end" class="px-4 pb-3 gap-2">
+      <button type="button" class="btn btn-light border btn-sm px-3" (click)="close()">Cancel</button>
+      <button type="submit" class="btn btn-primary btn-sm px-3" [disabled]="saving()">
+        @if (saving()) { <span class="spinner-border spinner-border-sm me-1"></span> }
+        {{ data.mode === 'add' ? 'Add school' : 'Save changes' }}
+      </button>
+    </mat-dialog-actions>
+  </form>
+}

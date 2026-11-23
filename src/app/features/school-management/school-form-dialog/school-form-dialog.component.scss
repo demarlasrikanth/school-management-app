@@ -1,0 +1,21 @@
+:host {
+  display: block;
+  min-width: min(560px, 92vw);
+}
+
+.avatar-box {
+  width: 52px;
+  height: 52px;
+  background: #e6f0ff;
+  color: #1d4f91;
+  flex-shrink: 0;
+}
+
+.stat-label {
+  font-size: 0.65rem;
+  letter-spacing: 0.05em;
+}
+
+.stat-cell:last-child {
+  border-right: 0 !important;
+}
